@@ -71,4 +71,4 @@ What changes:
 
 ## Check against DevTools
 
-TODO after the check on the deployed app (https://dmcveigh-systems-app-nine.vercel.app/): open DevTools, Network tab, reload, and compare with Diagram 1.
+Checked Diagram 1 against the deployed app (https://dmcveigh-systems-app-nine.vercel.app/) in DevTools (Network and Application tabs). It matched what I saw, so no changes were needed.
