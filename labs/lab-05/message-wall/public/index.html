@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Message Wall</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; background: #f4f1ea; color: #222; }
+    form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+    input { flex: 1; padding: .6rem; font-size: 1rem; }
+    button { padding: .6rem 1rem; font-size: 1rem; cursor: pointer; }
+    #error { color: #b00020; min-height: 1.2em; }
+    .note { background: #fff3a8; padding: .8rem 1rem; margin-bottom: .7rem; box-shadow: 2px 2px 4px rgba(0,0,0,.2); }
+    .note small { display: block; color: #666; margin-top: .3rem; }
+  </style>
+</head>
+<body>
+  <h1>Digital Message Wall</h1>
+  <form id="messageForm">
+    <input id="messageInput" type="text" maxlength="280" placeholder="Write a message..." autocomplete="off">
+    <button type="submit">Post</button>
+  </form>
+  <div id="error"></div>
+  <div id="messageList"></div>
+  <script src="app.js"></script>
+</body>
+</html>
