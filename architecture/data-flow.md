@@ -8,7 +8,7 @@ File paths are relative to `app/src/`. Line numbers are as of this commit. The m
 2. Vercel runs `app/layout.tsx` (the frame: fonts, page title) and `app/page.tsx` (the Today screen) and sends back HTML. On the server there is no `localStorage`, so the page cannot know who the user is yet.
 3. The browser shows that HTML, then downloads and runs the JavaScript. `Today()` in `app/page.tsx` calls three hooks: `useProfile()`, `useMeals()`, and `useWorkouts()`.
 4. Each hook reads its saved data from the browser's `localStorage` (`readRaw()` in `lib/useProfile.ts` and `lib/useMeals.ts`). The storage keys are `fct.v1.profile`, `fct.v1.meals`, `fct.v1.workouts`, and `fct.v1.progress-photos`.
-5. While the read is not finished, `loaded` is `false` and the screen shows "Loading..." (`app/page.tsx`, line 21). This avoids flashing wrong data.
+5. While the read is not finished, `loaded` is `false` and the screen shows "Loading..." (`app/page.tsx`, line 23). This avoids flashing wrong data.
 6. **First visit:** nothing is stored yet, so the profile is `null`. `Today()` shows "Set up my plan" with a link to `/setup`. Nothing is created in storage until the user saves a goal in `setup/SetupForm.tsx`, which calls `saveProfile()` (`lib/useProfile.ts`, line 26).
 7. **Returning visit:** the profile exists. `summarizeWeek()` (`lib/week.ts`, line 33) calculates the weekly budget, calories eaten, and calories burned, and `WeekChart` draws the chart.
 
