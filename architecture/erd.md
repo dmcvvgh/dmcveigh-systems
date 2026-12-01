@@ -33,9 +33,9 @@ erDiagram
     uuid id PK
     uuid user_id FK "unique: one profile per user"
     text sex
-    int age
-    numeric height_cm
-    numeric weight_kg
+    date birth_date "age is calculated"
+    numeric height_in
+    numeric weight_lb "weight at last set-up"
     text training_intensity "light, moderate, high"
     timestamptz created_at
   }
@@ -43,7 +43,7 @@ erDiagram
     uuid id PK
     uuid user_id FK
     text direction "cut or bulk"
-    numeric target_amount_kg
+    numeric target_amount_lb
     date target_date
     text status "active, achieved, abandoned"
     timestamptz created_at
@@ -72,7 +72,7 @@ erDiagram
     uuid user_id FK
     date performed_on
     text exercise
-    numeric weight_lifted_kg
+    numeric weight_lifted_lb
     int calories_burned
     timestamptz created_at
   }
@@ -115,15 +115,14 @@ rule on `training_day` (`user_id`, `weekday`) is a constraint, not the key.
 1. **`progress_entry` unit.** Weight is in kg and body fat is in %, which depends on `kind`, not on
    the row. Storing a `unit` column would break 3NF (`unit` depends on `kind`). Not stored; the app
    decides the unit from `kind`.
-2. **`profile.age` goes stale.** Age changes every year with no edit by the user. A `birth_date`
-   would be the "fact" and age would be calculated. Kept as `age` because the spec lists age and
-   the budget formula only needs the number. **Student decision:** keep `age`, or switch to
-   `birth_date`.
-3. **Weight is stored in two places.** `profile.weight_kg` (used by the budget formula) and
+2. **`profile.age` goes stale.** Age changes every year with no edit by the user, so it is a
+   calculated fact, not a stored one. **Student decision (made):** store `birth_date` and
+   calculate age in the app.
+3. **Weight is stored in two places.** `profile.weight_lb` (used by the budget formula) and
    `progress_entry` rows with `kind = 'weight'` (used for the graph) can disagree. **Student
-   decision:** (a) keep both and treat `profile.weight_kg` as the weight when set-up was last
-   done, or (b) drop `profile.weight_kg` and use the newest weight entry. Option (b) removes the
-   duplicate but makes the budget depend on the user having logged a weight.
+   decision (made): option (a)**, keep both and treat `profile.weight_lb` as the weight when
+   set-up was last done. The alternative (b) was dropping `profile.weight_lb` and using the newest
+   weight entry; it removes the duplicate but makes the budget depend on a logged weight.
 4. **`workout` has one exercise per row.** A session with three lifts is three rows sharing a
    date. That is fine for v1 (the spec has one exercise per entry), but calories burned for a whole
    session would repeat or be split. A `workout_session` table would be the fix if sessions are
@@ -131,8 +130,11 @@ rule on `training_day` (`user_id`, `weekday`) is a constraint, not the key.
 5. **Daily and weekly totals** (eaten, burned, budget left) are calculated, never stored, which
    matches the spec.
 
-No second or third normal form violations needed fixing in this draft; items 2 and 3 are design
-choices for you.
+No second or third normal form violations needed fixing in this draft; items 2 and 3 were design
+choices, now decided.
+
+Units are pounds and inches, to match the app (`budget.ts` converts to kg and cm only inside the
+formula).
 
 ## Changes after the check (student's own sentences)
 
