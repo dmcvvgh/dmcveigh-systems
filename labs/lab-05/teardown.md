@@ -8,7 +8,7 @@
 | How many requests went to a domain other than the site's own? Name three of those domains and guess what each does. | **Count:** TODO (see note below). **Domains:** `eu-personalize-edge.contentstack.com/user-attributes`, `www.gstatic.com/recaptcha/api2/logo_48.png`, `a4268742351.cdn.optimizely.com/client_storage/a4268742351.html`. **My guess:** these each do similar things to store information. The first might store data, the second might store an image, and the third might be a way to optimize performance. |
 | Filter by Fetch/XHR. Click one request that returns JSON. What URL did it call, what status code came back, and what is in the response? | **URL:** TODO. **Status:** 200 OK. **Response:** `{"status":"OK","handler":"BF","dynamicConfig":{"state":"enabled"}}` |
 | Do something on the page. Which new request appeared? What method was it? | **Method:** POST. **Request URL:** TODO. **What I did on the page:** TODO |
-| Application tab: what is stored in cookies and in localStorage? (Key names only.) | TODO: a few cookie key names and a few localStorage key names. (I saw a stored object with a last-session timestamp and a session ID; I left the values out.) |
+| Application tab: what is stored in cookies and in localStorage? (Key names only.) | The primary cookies that got saved was information about my last login when I searched for flights before. |
 | Based on what you saw, which work happens in the browser and which on the server? | I'm guessing anything that is POST is on the browser and GET goes through the server. |
 
 ## What surprised me
