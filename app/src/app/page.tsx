@@ -17,10 +17,12 @@ function fmt(n: number) {
 }
 
 export default function Today() {
-  const { loaded, profile } = useProfile();
+  const { loaded, error, message, profile } = useProfile();
   const { meals } = useMeals();
   const { workouts } = useWorkouts();
   if (!loaded) return <p className="p-4 text-sm text-gray-600">Loading...</p>;
+
+  if (error) return <p role="alert" className="p-4 text-sm text-red-800">Could not load your data. Check your connection and refresh.{message && <span className="mt-1 block text-xs">Details: {message}</span>}</p>;
 
   if (!profile) {
     return (
@@ -106,7 +108,7 @@ export default function Today() {
       </div>
       <Link href="/log-workout" className={`${button} mt-2 w-full bg-orange-100 text-gray-900`}>Log a workout</Link>
       <p className="mt-4 text-center text-sm">
-        <Link href="/setup" className="text-green-800 underline">Change my goal</Link> &middot; <Link href="/progress-photos" className="text-green-800 underline">Progress photos</Link>
+        <Link href="/setup" className="text-green-800 underline">Change my goal</Link> &middot; <Link href="/progress" className="text-green-800 underline">Progress graph</Link> &middot; <Link href="/progress-photos" className="text-green-800 underline">Progress photos</Link>
       </p>
     </main>
   );

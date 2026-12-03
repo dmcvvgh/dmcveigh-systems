@@ -88,3 +88,13 @@ create table progress_entry (
 create index meal_user_eaten_idx           on meal (user_id, eaten_at desc);
 create index workout_user_performed_idx    on workout (user_id, performed_on desc);
 create index progress_entry_user_date_idx  on progress_entry (user_id, kind, recorded_on);
+
+-- Permissions for the Supabase Data API (what the app uses).
+-- New Supabase projects do not give signed-in users access to tables made in the SQL Editor, so
+-- grant it explicitly. Only the "authenticated" role (signed-in users) gets access; "anon"
+-- (not signed in) gets nothing. Row level security (policies.sql) still limits each user to
+-- their own rows.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  profile, goal, training_day, meal, workout, progress_photo, progress_entry
+  to authenticated;

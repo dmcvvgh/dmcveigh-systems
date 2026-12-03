@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { nowForInput, validateMeal } from "@/lib/meals";
 import { addMeal } from "@/lib/useMeals";
+import FoodLookup from "./FoodLookup";
 
 const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
 
@@ -21,7 +22,7 @@ export default function AddMealForm() {
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
     const result = validateMeal({ ...form, eatenAt: timeValue });
     if (!result.ok) {
@@ -29,13 +30,16 @@ export default function AddMealForm() {
       return;
     }
     setErrors({});
-    if (addMeal({ ...result.meal, source: "hand" })) router.push("/");
+    if (await addMeal({ ...result.meal, source: "hand" })) router.push("/");
     else setSaveError(true);
   }
 
   return (
     <form onSubmit={save} noValidate className="mx-auto max-w-sm space-y-4 p-4">
       <h1 className="text-xl font-semibold">Add a meal by hand</h1>
+      <FoodLookup
+        onPick={(f) => setForm({ name: f.name, calories: String(f.calories), protein: String(f.protein), fats: String(f.fats), carbs: String(f.carbs) })}
+      />
       <label className="block text-sm font-medium">
         What did you eat?
         <input className={field} value={form.name} onChange={set("name")} placeholder="Chicken rice bowl" />
@@ -61,7 +65,7 @@ export default function AddMealForm() {
       </label>
       {saveError && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
-          Could not save on this device. Check that your browser allows site storage.
+          Could not save. Check your connection and try again.
         </p>
       )}
       <div className="flex gap-2">
