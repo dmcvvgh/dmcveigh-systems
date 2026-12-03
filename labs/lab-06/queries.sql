@@ -4,7 +4,7 @@
 
 ----------------------------------------------------------------------
 -- Q1. Every row in my main table, newest first.
--- Why I asked: (write in your own words)
+-- Why I asked: in order to be able to sort which meals were eaten on different days
 ----------------------------------------------------------------------
 select name, calories, protein_g, fats_g, carbs_g, eaten_at, source
 from meal
@@ -15,7 +15,7 @@ order by eaten_at desc;
 
 ----------------------------------------------------------------------
 -- Q2. Which meals were over 600 calories? (a WHERE filter)
--- Why I asked: (write in your own words)
+-- Why I asked: to see which meals were the most calorie dense
 ----------------------------------------------------------------------
 select name, calories, eaten_at
 from meal
@@ -28,7 +28,7 @@ order by calories desc;
 ----------------------------------------------------------------------
 -- Q3. What is each user's profile and their current (active) goal? (a join)
 -- profile and goal are linked by user_id.
--- Why I asked: (write in your own words)
+-- Why I asked: to introduce a join clause and show only the current goal for the user
 ----------------------------------------------------------------------
 select p.sex, p.weight_lb, p.training_intensity,
        g.direction, g.target_amount_lb, g.target_date
@@ -41,7 +41,7 @@ where g.status = 'active';
 
 ----------------------------------------------------------------------
 -- Q4. How many meals and how many calories per day? (GROUP BY)
--- Why I asked: (write in your own words)
+-- Why I asked: to summarize meals eaten in a given day
 ----------------------------------------------------------------------
 select eaten_at::date as day,
        count(*)       as meals,
@@ -57,6 +57,7 @@ order by day desc;
 ----------------------------------------------------------------------
 -- Q5. A question my interviewee asked: "what I'm eating, when I'm eating it" (Interview 1).
 -- What did I eat on one certain day, and at what time?
+-- Why I asked: an interviewee wanted to see which meals they ate on which day so this query does that
 -- Change the date to any day you have meals (2026-11-28 has two).
 ----------------------------------------------------------------------
 select eaten_at, name, calories, protein_g
