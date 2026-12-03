@@ -17,10 +17,12 @@ function fmt(n: number) {
 }
 
 export default function Today() {
-  const { loaded, profile } = useProfile();
+  const { loaded, error, profile } = useProfile();
   const { meals } = useMeals();
   const { workouts } = useWorkouts();
   if (!loaded) return <p className="p-4 text-sm text-gray-600">Loading...</p>;
+
+  if (error) return <p role="alert" className="p-4 text-sm text-red-800">Could not load your data. Check your connection and refresh.</p>;
 
   if (!profile) {
     return (

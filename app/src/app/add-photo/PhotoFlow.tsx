@@ -81,7 +81,7 @@ export default function PhotoFlow() {
   const edit = (i: number, key: keyof Row, value: string) =>
     setRows((r) => r.map((row, idx) => (idx === i ? { ...row, [key]: value } : row)));
 
-  function confirm() {
+  async function confirm() {
     if (rows.length === 0) {
       setFormError("Add at least one item, or cancel.");
       return;
@@ -100,8 +100,8 @@ export default function PhotoFlow() {
     setRowErrors(errs);
     if (Object.keys(errs).length > 0) { setFormError(null); return; }
     const name = rows.map((r) => r.name.trim()).filter(Boolean).join(", ") || "Meal";
-    if (addMeal({ name, calories, protein, fats, carbs, eatenAt: iso, source: "photo" })) router.push("/"); // S1-AC4
-    else setFormError("Could not save on this device. Check that your browser allows site storage.");
+    if (await addMeal({ name, calories, protein, fats, carbs, eatenAt: iso, source: "photo" })) router.push("/"); // S1-AC4
+    else setFormError("Could not save. Check your connection and try again.");
   }
 
   async function saveProgressPhoto() {

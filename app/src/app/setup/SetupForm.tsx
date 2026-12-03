@@ -9,12 +9,13 @@ import {
   type Direction,
 } from "@/lib/budget";
 import { validateGoal, weeksUntil, type Profile } from "@/lib/profile";
+import { ageFromBirthDate } from "@/lib/age";
 import { saveProfile, useProfile } from "@/lib/useProfile";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const LABELS: Record<string, string> = {
   sex: "Sex",
-  age: "Age",
+  age: "Date of birth",
   heightIn: "Height",
   weightLb: "Weight",
   intensity: "Training intensity",
@@ -42,7 +43,7 @@ function Form({ saved }: { saved: Profile | null }) {
   const b = saved?.biometrics;
   const [step, setStep] = useState<Step>("biometrics");
   const [sex, setSex] = useState<string>(b?.sex ?? "");
-  const [age, setAge] = useState(b ? String(b.age) : "");
+  const [birthDate, setBirthDate] = useState(saved?.birthDate ?? "");
   const [heightIn, setHeightIn] = useState(b ? String(b.heightIn) : "");
   const [weightLb, setWeightLb] = useState(b ? String(b.weightLb) : "");
   const [intensity, setIntensity] = useState<string>(b?.intensity ?? "");
@@ -55,7 +56,7 @@ function Form({ saved }: { saved: Profile | null }) {
   const [unsafe, setUnsafe] = useState<{ reasons: string[]; saferAmountLb: number } | null>(null);
   const [saveError, setSaveError] = useState(false);
 
-  const entered = { sex, age: num(age), heightIn: num(heightIn), weightLb: num(weightLb), intensity };
+  const entered = { sex, age: ageFromBirthDate(birthDate, new Date()), heightIn: num(heightIn), weightLb: num(weightLb), intensity };
 
   function review() {
     const m = missingBiometrics(entered);
@@ -63,13 +64,14 @@ function Form({ saved }: { saved: Profile | null }) {
     if (m.length === 0) setStep("confirm");
   }
 
-  function save(amountLb: number) {
+  async function save(amountLb: number) {
     const profile: Profile = {
+      birthDate,
       biometrics: entered as Biometrics,
       goal: { direction: direction as Direction, amountLb, targetDate: date },
       heavyDays: [...heavy].sort(),
     };
-    if (saveProfile(profile)) router.push("/");
+    if (await saveProfile(profile)) router.push("/");
     else setSaveError(true);
   }
 
@@ -96,7 +98,7 @@ function Form({ saved }: { saved: Profile | null }) {
       {step === "biometrics" && (
         <section className="mt-4 space-y-4" aria-label="About you">
           <p className="text-sm text-gray-600">
-            Step 1 of 2. These numbers set your calorie budget. They stay on this device.
+            Step 1 of 2. These numbers set your calorie budget. They are saved to your private account.
           </p>
           {missing.length > 0 && (
             <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
@@ -112,8 +114,8 @@ function Form({ saved }: { saved: Profile | null }) {
             </select>
           </label>
           <label className="block text-sm font-medium">
-            Age
-            <input className={input} inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} />
+            Date of birth
+            <input className={input} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
           </label>
           <label className="block text-sm font-medium">
             Height (inches, for example 5&apos;10&quot; is 70)
@@ -143,7 +145,7 @@ function Form({ saved }: { saved: Profile | null }) {
           <p className="text-sm text-gray-600">Check these before you set a goal. Wrong numbers give a wrong budget.</p>
           <dl className="grid grid-cols-2 gap-2 rounded-lg bg-gray-50 p-3 text-sm">
             <dt>Sex</dt><dd className="font-medium capitalize">{sex}</dd>
-            <dt>Age</dt><dd className="font-medium">{age}</dd>
+            <dt>Age</dt><dd className="font-medium">{entered.age} (born {birthDate})</dd>
             <dt>Height</dt><dd className="font-medium">{heightIn} in</dd>
             <dt>Weight</dt><dd className="font-medium">{weightLb} lb</dd>
             <dt>Intensity</dt><dd className="font-medium capitalize">{intensity}</dd>
@@ -202,7 +204,7 @@ function Form({ saved }: { saved: Profile | null }) {
           </fieldset>
           {saveError && (
             <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
-              Could not save on this device. Check that your browser allows site storage.
+              Could not save. Check your connection and try again.
             </div>
           )}
           <div className="flex gap-2">

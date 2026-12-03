@@ -21,7 +21,7 @@ export default function AddMealForm() {
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
     const result = validateMeal({ ...form, eatenAt: timeValue });
     if (!result.ok) {
@@ -29,7 +29,7 @@ export default function AddMealForm() {
       return;
     }
     setErrors({});
-    if (addMeal({ ...result.meal, source: "hand" })) router.push("/");
+    if (await addMeal({ ...result.meal, source: "hand" })) router.push("/");
     else setSaveError(true);
   }
 
@@ -61,7 +61,7 @@ export default function AddMealForm() {
       </label>
       {saveError && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
-          Could not save on this device. Check that your browser allows site storage.
+          Could not save. Check your connection and try again.
         </p>
       )}
       <div className="flex gap-2">

@@ -8,6 +8,7 @@ export interface SavedGoal {
 }
 
 export interface Profile {
+  birthDate?: string; // yyyy-mm-dd, kept in the database; age is calculated from it
   biometrics: Biometrics;
   goal: SavedGoal;
   heavyDays: number[]; // 0 = Sunday ... 6 = Saturday
