@@ -108,7 +108,7 @@ export default function Today() {
       </div>
       <Link href="/log-workout" className={`${button} mt-2 w-full bg-orange-100 text-gray-900`}>Log a workout</Link>
       <p className="mt-4 text-center text-sm">
-        <Link href="/setup" className="text-green-800 underline">Change my goal</Link> &middot; <Link href="/progress-photos" className="text-green-800 underline">Progress photos</Link>
+        <Link href="/setup" className="text-green-800 underline">Change my goal</Link> &middot; <Link href="/progress" className="text-green-800 underline">Progress graph</Link> &middot; <Link href="/progress-photos" className="text-green-800 underline">Progress photos</Link>
       </p>
     </main>
   );

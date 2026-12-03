@@ -1,9 +1,10 @@
 // Reads and writes the user's rows in Supabase. Row level security (architecture/policies.sql)
 // makes sure each signed-in user only ever sees their own rows; we still send user_id on inserts
 // because the policy requires it.
-import { mealToRow, rowsToProfile, rowToMeal, rowToWorkout, trainingDayRows, workoutToRow, type GoalRow, type MealRow, type ProfileRow, type TrainingDayRow, type WorkoutRow } from "./dbMap";
+import { entryToRow, mealToRow, rowToEntry, rowsToProfile, rowToMeal, rowToWorkout, trainingDayRows, workoutToRow, type GoalRow, type MealRow, type ProgressRow, type ProfileRow, type TrainingDayRow, type WorkoutRow } from "./dbMap";
 import type { Meal } from "./meals";
 import type { Profile } from "./profile";
+import type { ProgressEntry } from "./progress";
 import { supabase } from "./supabase";
 import type { Workout } from "./workouts";
 
@@ -74,5 +75,16 @@ export async function loadWorkouts(): Promise<Workout[]> {
 
 export async function addWorkoutDb(workout: Omit<Workout, "id">): Promise<void> {
   const { error } = await supabase().from("workout").insert({ user_id: await userId(), ...workoutToRow(workout) });
+  if (error) throw error;
+}
+
+export async function loadProgress(): Promise<ProgressEntry[]> {
+  const { data, error } = await supabase().from("progress_entry").select("*").order("recorded_on", { ascending: false });
+  if (error) throw error;
+  return (data as ProgressRow[]).map(rowToEntry);
+}
+
+export async function addProgressDb(entry: Omit<ProgressEntry, "id">): Promise<void> {
+  const { error } = await supabase().from("progress_entry").insert({ user_id: await userId(), ...entryToRow(entry) });
   if (error) throw error;
 }

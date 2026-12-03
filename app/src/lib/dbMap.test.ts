@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mealToRow, rowsToProfile, rowToMeal, rowToWorkout, trainingDayRows, workoutToRow } from "./dbMap";
+import { entryToRow, mealToRow, rowToEntry, rowsToProfile, rowToMeal, rowToWorkout, trainingDayRows, workoutToRow } from "./dbMap";
 
 const today = new Date(2026, 11, 3);
 
@@ -45,5 +45,12 @@ describe("meal and workout rows", () => {
   it("round-trips a workout", () => {
     const row = { id: "w1", ...workoutToRow({ date: "2026-12-01", exercise: "Squat", weightLb: 225, caloriesBurned: 180 }) };
     expect(rowToWorkout(row)).toEqual({ id: "w1", date: "2026-12-01", exercise: "Squat", weightLb: 225, caloriesBurned: 180 });
+  });
+});
+
+describe("progress entry rows", () => {
+  it("round-trips an entry (numeric values may arrive as strings)", () => {
+    const row = { id: "p1", ...entryToRow({ date: "2026-12-01", kind: "weight", value: 175.4 }) };
+    expect(rowToEntry({ ...row, value: "175.4" as unknown as number })).toEqual({ id: "p1", date: "2026-12-01", kind: "weight", value: 175.4 });
   });
 });

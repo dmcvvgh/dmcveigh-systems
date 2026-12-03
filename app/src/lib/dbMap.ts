@@ -3,6 +3,7 @@
 import { ageFromBirthDate } from "./age";
 import type { Direction, Intensity, Sex } from "./budget";
 import type { Meal } from "./meals";
+import type { ProgressEntry, ProgressKind } from "./progress";
 import type { Profile } from "./profile";
 import type { Workout } from "./workouts";
 
@@ -43,4 +44,14 @@ export function rowToWorkout(r: WorkoutRow): Workout {
 
 export function workoutToRow(w: Omit<Workout, "id">) {
   return { performed_on: w.date, exercise: w.exercise, weight_lifted_lb: w.weightLb, calories_burned: Math.round(w.caloriesBurned) };
+}
+
+export interface ProgressRow { id: string; recorded_on: string; kind: ProgressKind; value: number }
+
+export function rowToEntry(r: ProgressRow): ProgressEntry {
+  return { id: r.id, date: r.recorded_on, kind: r.kind, value: Number(r.value) };
+}
+
+export function entryToRow(e: Omit<ProgressEntry, "id">) {
+  return { recorded_on: e.date, kind: e.kind, value: e.value };
 }
