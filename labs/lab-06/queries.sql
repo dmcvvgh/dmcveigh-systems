@@ -57,11 +57,11 @@ order by day desc;
 ----------------------------------------------------------------------
 -- Q5. A question my interviewee asked: "what I'm eating, when I'm eating it" (Interview 1).
 -- What did I eat on one certain day, and at what time?
--- Change current_date - 1 (yesterday) to any date, like '2026-12-01'.
+-- Change the date to any day you have meals (2026-11-28 has two).
 ----------------------------------------------------------------------
 select eaten_at, name, calories, protein_g
 from meal
-where eaten_at::date = current_date - 1
+where eaten_at::date = '2026-11-28'
 order by eaten_at;
 
 -- Result:
