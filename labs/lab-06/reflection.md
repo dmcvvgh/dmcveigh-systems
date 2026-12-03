@@ -10,4 +10,4 @@ With RLS off, user B could see data that did not belong to them (input by user A
 
 ## Which file holds your secret keys, and how do you know it is not on GitHub? (Check github.com.)
 
-I know that vercel is holding my values in the file app/.env.local because this file is listed in my .gitignore, stopping it from going to my repo's .app folder.
+Github does therefore not list the key in the app/ folder since it is mentioned in .gitignore
