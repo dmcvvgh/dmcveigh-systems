@@ -10,7 +10,7 @@ select name, calories, protein_g, fats_g, carbs_g, eaten_at, source
 from meal
 order by eaten_at desc;
 
--- Result:
+-- Result: see q1-result.png (5 rows, newest first: Protein shake, Dining hall pasta, Greek yogurt and berries, Chicken burrito bowl, Oatmeal with banana)
 
 
 ----------------------------------------------------------------------
