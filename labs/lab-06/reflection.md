@@ -10,4 +10,4 @@ With RLS off, user B could see data that did not belong to them (input by user A
 
 ## Which file holds your secret keys, and how do you know it is not on GitHub? (Check github.com.)
 
-Github does therefore not list the key in the app/ folder since it is mentioned in .gitignore
+Github does therefore not list the key in the app/ folder since it is mentioned in .gitignore I opened my repo on GitHub, went into app/, and .env.local wasn't listed.
