@@ -6,8 +6,8 @@ One normalization check that I looked into was the use of the age input for user
 
 ## What could user B see with RLS off? Why does hiding a button in the interface not protect data?
 
-With RLS off, user B could see data that did not belong to them (input by user A). Hiding a button within the interface will not protect data because users can publicly see the html information.
+With RLS off, user B could see data that did not belong to them (input by user A). The key reason for having RLS on is so people can't send requests to the database to access information from any user.
 
 ## Which file holds your secret keys, and how do you know it is not on GitHub? (Check github.com.)
 
-My secret keys are being held on supabase and linking to the corresponding keys on vercel. These are not being stored on GitHub because GitHub is not storing the user data and that information should not be public so that the tables cannot be changed without going through the website and logging information as intended.
+I know that vercel is holding my values in the file app/.env.local because this file is listed in my .gitignore, stopping it from going to my repo's .app folder.
