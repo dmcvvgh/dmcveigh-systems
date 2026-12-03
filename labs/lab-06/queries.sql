@@ -51,7 +51,7 @@ from meal
 group by eaten_at::date
 order by day desc;
 
--- Result:
+-- Result: see q4-result.png (4 days; 2026-11-28 had 2 meals totaling 1100 calories)
 
 
 ----------------------------------------------------------------------
