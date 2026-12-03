@@ -8,12 +8,12 @@
 - The record A created:
 
 ## With RLS on
-- What B saw on the Today screen:
+- What B saw on the Today screen: B was able to access and create their own data as intended. They can see their calorie and biological information which should be kept to each user. This was the same for user A.
 - What happened when B tried to view, edit, or delete A's record:
 - Why (which policy rule did this):
 
-## With RLS off (table: ____)
-- The command I ran to turn it off:
-- What B could see:
-- What B could do (edit, delete)?:
-- The command I ran to turn it back on, and when:
+## With RLS off (table: meal)
+- The command I ran to turn it off: `alter table meal disable row level security;`
+- What B could see: With RLS off in the meal column, users were able to see, edit, and delete information that was not theirs.
+- What B could do (edit, delete)?: In this circumstance they were able to clear and change meal information from another user.
+- The command I ran to turn it back on, and when: `alter table meal enable row level security;` I ran it when the test was over.
