@@ -16,19 +16,19 @@ per 100 g.
 - How I forced it (for example set `FOOD_API_URL` to `https://example.invalid/search` and redeploy,
   or change `API_URL` in `app/src/app/api/food/route.ts` temporarily):
 - Message the user saw:
-- Status code of the /api/food request (expected 502):
+- Status code of the /api/food request (expected 502): 502. This test was for the API being down, for instance Open Food Facts is down or can't be reached.
 
 ## Test 2: the API is slow (gives up after 5 seconds)
 - How I forced it (for example point `FOOD_API_URL` at an address that never answers, like
   `http://10.255.255.1/`):
 - Message the user saw, and how long it took:
-- Status code of the /api/food request (expected 504):
+- Status code of the /api/food request (expected 504): 504. This test was for the API being slow (taking longer than 5 seconds).
 
 ## Test 3: the API returns something unexpected
 - How I forced it (for example point `FOOD_API_URL` at a page that returns JSON in a different
   shape, like `https://api.github.com/zen` or any site that returns text):
 - Message the user saw:
-- Status code of the /api/food request (expected 502):
+- Status code of the /api/food request (expected 502): 502. This test was for something being returned that is unexpected (the food database sends something back that is not readable).
 
 ## Put it back
 - I changed the URL back to the real one and checked it works again: yes / no
