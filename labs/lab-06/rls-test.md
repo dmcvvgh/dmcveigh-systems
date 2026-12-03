@@ -5,12 +5,12 @@
 
 ## Setup
 - Test user A and test user B (emails not needed here):
-- The record A created:
+- The record A created: A created a record of a meal.
 
 ## With RLS on
 - What B saw on the Today screen: B was able to access and create their own data as intended. They can see their calorie and biological information which should be kept to each user. This was the same for user A.
-- What happened when B tried to view, edit, or delete A's record:
-- Why (which policy rule did this):
+- What happened when B tried to view, edit, or delete A's record: B was not able to change it with RLS on.
+- Why (which policy rule did this): They cannot change other rows. userid allows the user to change their own columns even when RLS is on.
 
 ## With RLS off (table: meal)
 - The command I ran to turn it off: `alter table meal disable row level security;`
