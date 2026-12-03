@@ -8,8 +8,9 @@
 per 100 g.
 
 ## Test 0: it works
-- What I searched:
-- What the screen showed:
+Test 0 is like a control test.
+- What I searched: I searched and accessed the site like normal.
+- What the screen showed: The screen displayed a listing of foods as it is intended to, with the accompanying macro data the app is meant to pull from.
 - Status code of the /api/food request:
 
 ## Test 1: the API is down
