@@ -36,7 +36,7 @@ from profile p
 join goal g on g.user_id = p.user_id
 where g.status = 'active';
 
--- Result:
+-- Result: see q3-result.png (1 row: male, 175 lb, moderate, cut 10 lb by 2027-02-09)
 
 
 ----------------------------------------------------------------------
