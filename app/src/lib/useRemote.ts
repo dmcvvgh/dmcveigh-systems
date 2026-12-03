@@ -3,14 +3,17 @@
 import { useEffect, useState } from "react";
 
 export function useRemote<T>(load: () => Promise<T>, changedEvent: string, empty: T) {
-  const [state, setState] = useState<{ loaded: boolean; error: boolean; data: T }>({ loaded: false, error: false, data: empty });
+  const [state, setState] = useState<{ loaded: boolean; error: boolean; message: string; data: T }>({ loaded: false, error: false, message: "", data: empty });
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     load()
-      .then((data) => { if (!cancelled) setState({ loaded: true, error: false, data }); })
-      .catch(() => { if (!cancelled) setState({ loaded: true, error: true, data: empty }); });
+      .then((data) => { if (!cancelled) setState({ loaded: true, error: false, message: "", data }); })
+      .catch((e: unknown) => {
+        const message = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : "";
+        if (!cancelled) setState({ loaded: true, error: true, message, data: empty });
+      });
     return () => { cancelled = true; };
   }, [load, empty, tick]);
 

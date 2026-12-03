@@ -12,7 +12,7 @@ export function saveProfile(profile: Profile): Promise<boolean> {
 }
 
 /** `loaded` is false until the first answer from the database. */
-export function useProfile(): { loaded: boolean; error: boolean; profile: Profile | null } {
-  const { loaded, error, data } = useRemote<Profile | null>(loadProfile, CHANGED, EMPTY);
-  return { loaded, error, profile: data };
+export function useProfile(): { loaded: boolean; error: boolean; message: string; profile: Profile | null } {
+  const { loaded, error, message, data } = useRemote<Profile | null>(loadProfile, CHANGED, EMPTY);
+  return { loaded, error, message, profile: data };
 }
