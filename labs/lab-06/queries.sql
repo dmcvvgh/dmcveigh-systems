@@ -22,7 +22,7 @@ from meal
 where calories > 600
 order by calories desc;
 
--- Result:
+-- Result: see q2-result.png (2 rows: Chicken burrito bowl 720, Dining hall pasta 650)
 
 
 ----------------------------------------------------------------------
