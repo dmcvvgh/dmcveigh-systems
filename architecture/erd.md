@@ -140,4 +140,4 @@ formula).
 
 <!-- Write one sentence per change you make to the ERD after reading the check above. -->
 
--
+- I want to make sure users don't have to change their age every year so let's use birthdate and calculate their age from a date column.
