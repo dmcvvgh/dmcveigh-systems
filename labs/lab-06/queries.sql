@@ -65,7 +65,7 @@ from meal
 where eaten_at::date = '2026-11-28'
 order by eaten_at;
 
--- Result:
+-- Result: see q5-result.png (2 rows on 2026-11-28: Oatmeal with banana 5:40 pm, Chicken burrito bowl 9:40 pm)
 
 
 ----------------------------------------------------------------------
