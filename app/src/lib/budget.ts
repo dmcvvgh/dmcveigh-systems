@@ -21,7 +21,7 @@ export interface Goal {
 
 export const CALORIES_PER_POUND = 3500; // rough rule of thumb (S3-AC7)
 export const MAX_LOSS_LB_PER_WEEK = 2; // unsafe above this (S3-AC10)
-export const DAILY_FLOOR = 1200; // unsafe below this (S3-AC10)
+export const DAILY_FLOOR = 800; // unsafe below this (S3-AC10)
 
 // Standard activity multipliers used with the Mifflin-St Jeor formula.
 const ACTIVITY: Record<Intensity, number> = {
