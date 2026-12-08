@@ -26,6 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AuthGate>{children}</AuthGate>
+        {/* Version label, on every page (signed in or not), so you can tell which deployment is live. */}
+        <p className="pointer-events-none fixed right-3 bottom-2 text-xs text-gray-400">v1.1 · Lab 7</p>
       </body>
     </html>
   );
