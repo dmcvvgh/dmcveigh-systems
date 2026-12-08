@@ -14,8 +14,8 @@ const meal = (id: string, when: string, calories: number): Meal => ({
   id, name: id, calories, protein: 0, fats: 0, carbs: 0, eatenAt: new Date(when).toISOString(), source: "hand",
 });
 
-describe("The days of this week", () => {
-  it("S3-AC6: the week chart runs Sunday to Saturday around today", () => {
+describe("weekDays", () => {
+  it("runs Sunday to Saturday around today", () => {
     const days = weekDays(wed);
     expect(days).toHaveLength(7);
     expect(days[0].getDay()).toBe(0);
@@ -24,7 +24,7 @@ describe("The days of this week", () => {
   });
 });
 
-describe("Weekly summary for the progress chart", () => {
+describe("summarizeWeek (S3-AC6, AC8)", () => {
   const meals = [
     meal("mon", "2026-11-23T12:00", 2000),
     meal("tue", "2026-11-24T12:00", 1800),
@@ -34,29 +34,29 @@ describe("Weekly summary for the progress chart", () => {
   ];
   const s = summarizeWeek(profile, meals, { "2026-11-25": 380 }, wed);
 
-  it("S3-AC6: counts only this week's meals as eaten", () => {
+  it("counts only this week's meals", () => {
     expect(s.eatenWeek).toBe(2000 + 1800 + 930);
   });
-  it("S3-AC8: shows how many calories are left this week", () => {
+  it("shows what is left this week", () => {
     expect(s.leftWeek).toBe(s.weeklyBudget - s.eatenWeek);
   });
-  it("S1-AC4: totals today's meals", () => {
+  it("totals today's meals", () => {
     expect(s.eatenToday).toBe(930);
   });
-  it("S3-AC6: counts maintenance plus logged workouts as burned", () => {
+  it("uses maintenance as burned, plus logged workouts", () => {
     const m = maintenanceCalories(profile.biometrics);
     expect(s.burnedToday).toBe(m + 380);
     expect(s.burnedByDay[1]).toBe(m);
   });
-  it("S3-AC6: leaves days that have not happened yet empty on the chart", () => {
+  it("leaves future days empty for the chart", () => {
     expect(s.eatenByDay.slice(4)).toEqual([null, null, null]);
     expect(s.burnedByDay.slice(4)).toEqual([null, null, null]);
   });
-  it("S3-AC8: gives today a bigger budget when it is a heavy day", () => {
+  it("gives heavy days a bigger budget (Wednesday is heavy)", () => {
     expect(s.todayIndex).toBe(3);
     expect(s.todayBudget).toBeGreaterThan(s.perDay[2]);
   });
-  it("S3-AC8: shows a negative amount left when the week is over budget", () => {
+  it("goes negative when over budget", () => {
     const over = summarizeWeek(profile, [meal("big", "2026-11-25T12:00", 99999)], {}, wed);
     expect(over.leftWeek).toBeLessThan(0);
   });
