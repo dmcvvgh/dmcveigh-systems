@@ -18,5 +18,5 @@ Shared practice repo: https://github.com/dmcvvgh/lab07-dm (I am Partner A)
 
 ### How the conflict happened and how we resolved it
 
-The conflicts that arose was changing the title to Whitworth Problem Tracker required the index.html to be changed everywhere it is referenced, which introduced a problem because I merged the change first. Additionally, the new dark mode button conflicted with the size of the new title and so we had to adjust the sizes of both of them to fit.
+Kai's PR to change the title impacted one line and my PR added a dark mode button. However, since I merged Kai's PR first, Git could not combine them alone. Therefore, I looked at the conflict markers and chose to keep both and pushed a fix.
 
