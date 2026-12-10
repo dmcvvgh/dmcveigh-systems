@@ -122,3 +122,12 @@ describe("errorDetail", () => {
     expect(errorDetail(new Error("bad key AIzaSyFAKEFAKEFAKEFAKE123 here"))).toBe("Error: bad key [key hidden] here");
   });
 });
+
+describe("schema sent to Gemini", () => {
+  it("has the same fields but no length or range limits (those stay in Zod)", async () => {
+    const { RESPONSE_JSON_SCHEMA } = await import("./mealText");
+    const text = JSON.stringify(RESPONSE_JSON_SCHEMA);
+    for (const k of ["maxLength", "minLength", "minimum", "maximum", "maxItems"]) expect(text).not.toContain(`"${k}"`);
+    for (const k of ["kind", "confidence", "items", "calories", "protein", "fats", "carbs", "estimated", "quantity"]) expect(text).toContain(`"${k}"`);
+  });
+});

@@ -29,8 +29,19 @@ export type MealItem = z.infer<typeof MealItemSchema> & {
   adjusted?: boolean; // calories did not match the macros, so the app recalculated them
 };
 
-// The same schema, in the JSON Schema format Gemini understands.
-const RESPONSE_JSON_SCHEMA = z.toJSONSchema(MealEstimateSchema);
+// The same shape in JSON Schema for Gemini, but without the length and range limits: Gemini turns
+// every limit into rules it must follow while writing, and too many of them makes it refuse the
+// request ("schema produces a constraint that has too many states"). Zod still enforces all the
+// limits on every reply in parseMealReply, so nothing is lost.
+const LIMIT_KEYWORDS = ["minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minItems", "maxItems", "$schema"];
+export function withoutLimits(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(withoutLimits);
+  if (!schema || typeof schema !== "object") return schema;
+  return Object.fromEntries(
+    Object.entries(schema).filter(([k]) => !LIMIT_KEYWORDS.includes(k)).map(([k, v]) => [k, withoutLimits(v)]),
+  );
+}
+export const RESPONSE_JSON_SCHEMA = withoutLimits(z.toJSONSchema(MealEstimateSchema));
 
 export type TextEstimateError = "no-key" | "bad-input" | "api-failed" | "bad-reply";
 export type TextEstimateResult =
