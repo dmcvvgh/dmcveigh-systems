@@ -33,7 +33,8 @@ const secondary = "inline-flex min-h-12 flex-1 items-center justify-center round
 
 function toRow(item: MealItem): Row {
   const name = item.quantity ? `${item.name} (${item.quantity})` : item.name;
-  return { name, calories: String(item.calories), protein: String(item.protein), fats: String(item.fats), carbs: String(item.carbs), estimated: item.estimated };
+  const note = item.adjusted ? "The numbers didn't add up, so we recalculated calories from the macros. Please check." : undefined;
+  return { name, calories: String(item.calories), protein: String(item.protein), fats: String(item.fats), carbs: String(item.carbs), estimated: item.estimated, note };
 }
 
 export default function DescribeFlow() {

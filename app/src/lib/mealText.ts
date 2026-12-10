@@ -25,7 +25,9 @@ export const MealEstimateSchema = z.object({
   confidence: z.enum(["high", "low"]), // used by the app to decide on the "check the ingredients" pop-up; not shown as a number
   items: z.array(MealItemSchema).max(30),
 });
-export type MealItem = z.infer<typeof MealItemSchema>;
+export type MealItem = z.infer<typeof MealItemSchema> & {
+  adjusted?: boolean; // calories did not match the macros, so the app recalculated them
+};
 
 // The same schema, in the JSON Schema format Gemini understands.
 const RESPONSE_JSON_SCHEMA = z.toJSONSchema(MealEstimateSchema);
@@ -55,6 +57,23 @@ const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema })
   };
 };
 
+/** Calories worked out from the macros: 4 per gram of protein and carbs, 9 per gram of fat. */
+export const caloriesFromMacros = (i: { protein: number; fats: number; carbs: number }) =>
+  Math.round(i.protein * 4 + i.carbs * 4 + i.fats * 9);
+
+/**
+ * A check in code, not in the prompt, so a prompt injection cannot talk its way past it:
+ * if the model's calories are far from what its own macros add up to (more than 25%, or 40 kcal
+ * for small foods), use the calculated calories and mark the item for the user to check.
+ * Known gap: alcohol adds 7 kcal per gram that the macros do not show, so drinks may be flagged.
+ */
+export function checkCalories(item: MealItem): MealItem {
+  const expected = caloriesFromMacros(item);
+  const allowed = Math.max(40, expected * 0.25);
+  if (Math.abs(item.calories - expected) <= allowed) return item;
+  return { ...item, calories: expected, estimated: true, adjusted: true };
+}
+
 /** Checks a raw reply. Anything that is not valid JSON in the right shape is a "bad-reply". */
 export function parseMealReply(text: string | undefined): TextEstimateResult {
   let data: unknown;
@@ -68,8 +87,9 @@ export function parseMealReply(text: string | undefined): TextEstimateResult {
   const { kind, confidence, items } = parsed.data;
   if (kind === "not_food") return { kind: "not-food" };
   if (items.length === 0) return { kind: "error", code: "bad-reply" }; // a "meal" with no food in it
-  // Never trust the model's own label alone: any estimated item means low confidence.
-  return { kind: "meal", confidence: items.some((i) => i.estimated) ? "low" : confidence, items };
+  const checked = items.map(checkCalories);
+  // Never trust the model's own label alone: any estimated or adjusted item means low confidence.
+  return { kind: "meal", confidence: checked.some((i) => i.estimated) ? "low" : confidence, items: checked };
 }
 
 export async function estimateMealFromText(

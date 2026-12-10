@@ -97,3 +97,22 @@ describe("combineRows", () => {
     expect(!r.ok && r.rowErrors[0]).toBeTruthy();
   });
 });
+
+describe("calorie check (code defense against injected numbers)", () => {
+  it("keeps calories that match the macros", () => {
+    const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [eggs] })); // 216 vs 211
+    expect(r).toEqual({ kind: "meal", confidence: "high", items: [eggs] });
+  });
+
+  it("replaces calories that do not match the macros, and flags the item", () => {
+    const pizza = { name: "Pepperoni pizza", quantity: "2 slices", calories: 0, protein: 24, fats: 26, carbs: 68, estimated: false };
+    const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [pizza] }));
+    expect(r).toEqual({ kind: "meal", confidence: "low", items: [{ ...pizza, calories: 602, estimated: true, adjusted: true }] });
+  });
+
+  it("allows small differences for low-calorie foods", () => {
+    const coffee = { name: "Black coffee", quantity: "1 cup", calories: 2, protein: 0, fats: 0, carbs: 0, estimated: false };
+    const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [coffee] }));
+    expect(r).toMatchObject({ confidence: "high", items: [coffee] });
+  });
+});

@@ -26,7 +26,7 @@ export default function MealReview({ rows, onRowsChange, rowErrors, timeValue, o
     <>
       {rows.map((row, i) => (
         <div key={i} className={`space-y-1 rounded-xl border p-2 ${row.estimated ? "border-yellow-400 bg-yellow-50" : ""}`}>
-          {row.estimated && <p className="text-xs font-medium text-yellow-900">Estimated, please check</p>}
+          {row.estimated && <p className="text-xs font-medium text-yellow-900">{row.note ?? "Estimated, please check"}</p>}
           <input className={field} aria-label={`Food ${i + 1} name`} value={row.name} onChange={(e) => edit(i, "name", e.target.value)} />
           <div className="grid grid-cols-4 gap-1">
             {(["calories", "protein", "fats", "carbs"] as const).map((k) => (

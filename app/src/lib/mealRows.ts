@@ -2,7 +2,7 @@
 // Checks each row and combines them into one meal to save (S1-AC2, AC4).
 import { validateMeal } from "./meals";
 
-export interface Row { name: string; calories: string; protein: string; fats: string; carbs: string; estimated?: boolean }
+export interface Row { name: string; calories: string; protein: string; fats: string; carbs: string; estimated?: boolean; note?: string }
 
 export const emptyRow = (): Row => ({ name: "", calories: "", protein: "", fats: "", carbs: "" });
 
