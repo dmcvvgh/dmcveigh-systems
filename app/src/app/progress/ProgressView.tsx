@@ -102,7 +102,7 @@ export default function ProgressView() {
         </button>
       </form>
 
-      <Link href="/" className="btn-secondary w-full">Back to today</Link>
+      <div className="grid grid-cols-2 gap-2"><Link href="/progress-photos" className="btn-secondary">Progress photos</Link><Link href="/" className="btn-secondary">Back to today</Link></div>
     </main>
   );
 }
