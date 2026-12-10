@@ -15,13 +15,17 @@ Spec: The spec is to make a more automatic way to track macros. What goes in is 
 
 ---
 
-## Cost estimate (Part E, fill in after the eval)
+## Cost estimate (Part E)
 
-<!-- Use the token counts from your eval run and Gemini's current published price (paid tier, even if you use the free tier). -->
+<!-- Run `npm run eval` in app/ and copy the "Tokens:" and "Cost" lines it prints into the blanks below. -->
 
-- Model: _..._
-- Average tokens per call (input / output): _..._
-- Price per million tokens (input / output): _..._
-- Cost per call: _..._
-- Cost per month at 20 calls a day: _..._
+- Model: `gemini-3.8-flash` (Gemini API, free tier while building; estimate uses the paid tier)
+- Price per million tokens, paid tier ([Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing), checked 2026-12-10). Output includes the model's thinking tokens:
+  - Until 2026-12-31 (introductory): $0.75 input / $3.75 output
+  - From 2027-01-01 (standard): $1.50 input / $7.50 output
+- Free tier: $0, with rate limits, and Google may use the text users type to improve its models.
+- Formula: cost per call = (input tokens / 1,000,000 x input price) + (output tokens / 1,000,000 x output price); cost per month = cost per call x 20 calls a day x 30 days (600 calls)
+- Average tokens per call (input / output), from eval run on _date_: _..._
+- Cost per call (standard price): _..._
+- Cost per month at 20 calls a day (standard price): _..._
 - Is it worth it for my user? _..._

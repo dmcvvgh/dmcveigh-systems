@@ -15,6 +15,13 @@ const repoDir = path.resolve(appDir, "..");
 const CSV = path.join(repoDir, "specs", "ai-eval.csv");
 const RESULTS = path.join(repoDir, "specs", "ai-eval-results.md");
 const PROMPT = "app/prompts/meal-estimate.ts";
+// Gemini 3.8 Flash paid-tier prices in USD per 1M tokens (output includes thinking tokens).
+// Source: https://ai.google.dev/gemini-api/docs/pricing, checked 2026-12-10. Update if they change.
+const PRICES = [
+  { label: "intro price until 2026-12-31", input: 0.75, output: 3.75 },
+  { label: "standard price from 2027-01-01", input: 1.5, output: 7.5 },
+];
+const CALLS_PER_MONTH = 20 * 30; // the lab's assumption: 20 uses a day
 const PAUSE_MS = 1500; // stay under the free tier's requests-per-minute limit
 const RETRY_MS = 10000; // wait before retrying a failed call
 
@@ -70,9 +77,16 @@ const kindLine = [...byKind].map(([k, v]) => `${k} ${v.pass}/${v.total}`).join("
 const avgIn = calls ? Math.round(tokens.inputTokens / calls) : 0;
 const avgOut = calls ? Math.round(tokens.outputTokens / calls) : 0;
 
+const usd = (n: number) => `$${n < 0.01 ? n.toFixed(5) : n.toFixed(2)}`;
+const costLines = PRICES.map((p) => {
+  const perCall = (avgIn * p.input + avgOut * p.output) / 1_000_000;
+  return `${p.label}: ${usd(perCall)} per call, ${usd(perCall * CALLS_PER_MONTH)} per month at 20 calls a day`;
+});
+
 console.log(`\nScore: ${passed}/${scored.length} passed${skipped ? ` (${skipped} skipped)` : ""}`);
 if (kindLine) console.log(`By kind: ${kindLine}`);
 console.log(`Tokens: ${tokens.inputTokens} in, ${tokens.outputTokens} out over ${calls} calls (avg ${avgIn} in / ${avgOut} out per call)`);
+if (calls) console.log(`Cost (paid tier; free tier is $0):\n  ${costLines.join("\n  ")}`);
 
 const date = new Date().toISOString().slice(0, 10);
 const lines = [
@@ -82,6 +96,7 @@ const lines = [
   `- Prompt: \`${PROMPT}\` at commit \`${promptHash}\`${promptChanged ? " **plus uncommitted changes**" : ""}`,
   `- By kind: ${kindLine || "none scored"}`,
   `- Tokens: ${tokens.inputTokens} in / ${tokens.outputTokens} out over ${calls} calls (avg ${avgIn} in / ${avgOut} out per call)`,
+  ...(calls ? [`- Cost (paid tier; free tier is $0): ${costLines.join("; ")}`] : []),
   "",
   "| id | input | kind | check | expected | got | result |",
   "|---|---|---|---|---|---|---|",
