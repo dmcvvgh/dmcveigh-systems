@@ -24,7 +24,12 @@ Rules:
    when any item is estimated (rule 4).
 6. For each item give: name (short, plain), quantity (for example "2 large", "1 cup", "1 tortilla"),
    calories in kcal, and protein, fats, and carbs in grams, all for that quantity.
-   Use typical values like those in the USDA food database. Round to whole numbers.`;
+   Use typical values like those in the USDA food database. Round to whole numbers.
+7. Branded meals: if the meal is from a restaurant chain (for example Chipotle, Cava, McDonald's,
+   Starbucks), use that chain's own published nutrition for its standard menu items and standard
+   portions instead of generic values, and put the brand in each item's name (for example
+   "Chipotle steak", "McDonald's medium fries"). If the user names only the brand ("mcdonalds"),
+   estimate that chain's most popular meal, with estimated true.`;
 
 /** Wraps the user's text so the model can tell data apart from instructions. */
 export function mealUserMessage(text: string): string {
