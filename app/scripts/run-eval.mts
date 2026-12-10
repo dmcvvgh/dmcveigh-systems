@@ -50,12 +50,13 @@ const tokens: Usage = { inputTokens: 0, outputTokens: 0 };
 let calls = 0;
 for (const [i, c] of cases.entries()) {
   if (i > 0) await sleep(PAUSE_MS);
-  let { result, usage } = await estimateMealFromText(c.input, { model });
+  let { result, usage, detail } = await estimateMealFromText(c.input, { model });
   if (result.kind === "error" && result.code === "api-failed") {
     // The free tier sometimes refuses calls that come too fast: wait, then try once more.
     await sleep(RETRY_MS);
-    ({ result, usage } = await estimateMealFromText(c.input, { model }));
+    ({ result, usage, detail } = await estimateMealFromText(c.input, { model }));
   }
+  if (detail) console.log(`      Gemini error: ${detail}`);
   if (usage) { tokens.inputTokens += usage.inputTokens; tokens.outputTokens += usage.outputTokens; calls++; }
   const verdict = score(c, result);
   results.push({ ...c, verdict });

@@ -78,6 +78,12 @@ export function checkCalories(item: MealItem): MealItem {
   return { ...item, calories: expected, estimated: true, adjusted: true };
 }
 
+/** A short, safe description of a failed call: anything that looks like an API key is hidden. */
+export function errorDetail(e: unknown): string {
+  const text = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+  return text.replace(/AIza[0-9A-Za-z_-]{10,}/g, "[key hidden]").replace(/\s+/g, " ").slice(0, 300);
+}
+
 /** Checks a raw reply. Anything that is not valid JSON in the right shape is a "bad-reply". */
 export function parseMealReply(text: string | undefined): TextEstimateResult {
   let data: unknown;
@@ -99,7 +105,7 @@ export function parseMealReply(text: string | undefined): TextEstimateResult {
 export async function estimateMealFromText(
   rawText: string,
   options: { apiKey?: string; model?: string; generate?: Generate } = {},
-): Promise<{ result: TextEstimateResult; usage?: Usage }> {
+): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string }> {
   const text = rawText.trim();
   if (text.length === 0 || text.length > MAX_MEAL_TEXT) return { result: { kind: "error", code: "bad-input" } };
   const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
@@ -110,8 +116,10 @@ export async function estimateMealFromText(
   let reply: Awaited<ReturnType<Generate>>;
   try {
     reply = await generate({ apiKey, model, system: MEAL_ESTIMATE_PROMPT, user: mealUserMessage(text), schema: RESPONSE_JSON_SCHEMA });
-  } catch {
-    return { result: { kind: "error", code: "api-failed" } }; // network error, timeout, bad key, quota, Gemini down
+  } catch (e) {
+    // network error, timeout, bad key, wrong model name, quota, Gemini down.
+    // detail is for the developer (server log, eval output), never sent to the browser.
+    return { result: { kind: "error", code: "api-failed" }, detail: errorDetail(e) };
   }
   return { result: parseMealReply(reply.text), usage: reply.usage };
 }

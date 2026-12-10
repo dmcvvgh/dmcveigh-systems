@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateMealFromText, parseMealReply, type Generate } from "./mealText";
+import { errorDetail, estimateMealFromText, parseMealReply, type Generate } from "./mealText";
 import { combineRows } from "./mealRows";
 
 const eggs = { name: "Eggs", quantity: "3 large", calories: 216, protein: 18, fats: 15, carbs: 1, estimated: false };
@@ -114,5 +114,11 @@ describe("calorie check (code defense against injected numbers)", () => {
     const coffee = { name: "Black coffee", quantity: "1 cup", calories: 2, protein: 0, fats: 0, carbs: 0, estimated: false };
     const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [coffee] }));
     expect(r).toMatchObject({ confidence: "high", items: [coffee] });
+  });
+});
+
+describe("errorDetail", () => {
+  it("hides anything that looks like a Gemini key", () => {
+    expect(errorDetail(new Error("bad key AIzaSyFAKEFAKEFAKEFAKE123 here"))).toBe("Error: bad key [key hidden] here");
   });
 });
