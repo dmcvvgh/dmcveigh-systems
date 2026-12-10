@@ -25,7 +25,11 @@ Spec: The spec is to make a more automatic way to track macros. What goes in is 
   - From 2027-01-01 (standard): $1.50 input / $7.50 output
 - Free tier: $0, with rate limits, and Google may use the text users type to improve its models.
 - Formula: cost per call = (input tokens / 1,000,000 x input price) + (output tokens / 1,000,000 x output price); cost per month = cost per call x 20 calls a day x 30 days (600 calls)
-- Average tokens per call (input / output), from eval run on _date_: _..._
-- Cost per call (standard price): _..._
-- Cost per month at 20 calls a day (standard price): _..._
+- Average tokens per call (input / output), from eval run on 2026-12-10: 518 in / 93 out
+  - Only 1 call in that run succeeded (row 12, "what's the weather tomorrow", answered "not food"); the
+    other calls hit the free tier's quota (error 429). A not-food answer is short, so a real meal
+    answer (several items with macros) will use more output tokens. Re-run `npm run eval` when the
+    quota resets to get an average over all rows.
+- Cost per call: $0.00147 at the standard price ($0.00074 at the introductory price)
+- Cost per month at 20 calls a day (600 calls): $0.88 at the standard price ($0.44 at the introductory price)
 - Is it worth it for my user? _..._
