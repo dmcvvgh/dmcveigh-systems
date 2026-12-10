@@ -1,13 +1,13 @@
 id,input,expected,check
-1,,,
-2,,,
-3,,,
-4,,,
-5,,,
-6,,,
-7,,,
-8,,,
-9,,,
-10,,,
-11,,,
-12,,,
+1,3 scrambled eggs,,calories within 20%
+2,1 banana,,guessed
+3,"2 eggs, toast with butter, and black coffee",,item count
+4,a chicken burrito,,guessed
+5,chipotle bowl with steak and rice,,calories within 20%
+6,oatmeal,,guessed
+7,bananna and peenut butter,,item count
+8,"breakfast was 2 eggs and toast, lunch a turkey sandwich, snack a protein bar, dinner chicken rice and broccoli",,calories within 20%
+9,200g grilled chicken breast,,calories within 20%
+10,a 16oz iced latte with oat milk,,calories within 20%
+11,mcdonalds,,
+12,what's the weather tomorrow,not_food,not food
