@@ -3,7 +3,7 @@
 // Saved in this browser (localStorage) and applied as data-* attributes on <html>. The inline script
 // in layout.tsx applies them before the first paint so the page does not flash the wrong colours.
 import { createContext, useContext, useEffect, useState } from "react";
-import { DEFAULT_PREFS, parsePrefs, type Prefs } from "@/lib/prefs";
+import { ACCENT_INFO, DEFAULT_PREFS, parsePrefs, type Prefs } from "@/lib/prefs";
 
 export const STORAGE_KEY = "fct-theme";
 
@@ -23,6 +23,10 @@ function apply(p: Prefs) {
     e.style.setProperty("--accent-ink", p.custom.ink);
     e.style.setProperty("--burn", p.custom.burn);
   }
+  // Keep the phone home-screen icon in step with the accent colour.
+  const hex = p.accent === "custom" ? p.custom?.accent : ACCENT_INFO.find((a) => a.id === p.accent)?.swatch;
+  const link = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+  if (link && hex) link.href = `/api/app-icon?c=${hex.replace("#", "")}`;
 }
 
 interface ThemeValue {
@@ -36,6 +40,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Nothing the server renders depends on this (the app shows "Loading..." until sign-in is checked
   // in the browser), so reading the saved choice while creating the state is safe.
   const [prefs, setPrefs] = useState<Prefs>(() => (typeof localStorage === "undefined" ? DEFAULT_PREFS : parsePrefs(localStorage.getItem(STORAGE_KEY))));
+
+  // On load, make the home-screen icon match the saved accent (the inline script only sets the page colours).
+  useEffect(() => { apply(prefs); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // While "system" is chosen, follow the phone when it switches between light and dark.
   useEffect(() => {

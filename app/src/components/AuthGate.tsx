@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import AccountMenu from "./AccountMenu";
 import BottomNav from "./BottomNav";
-import { AppMark, Wordmark } from "./Logo";
+import { Wordmark } from "./Logo";
 
 const field = "field";
 const primary = "btn-primary";
@@ -59,8 +59,7 @@ function SignIn() {
 
   return (
     <main className="page pt-12">
-      <AppMark className="rise h-20 w-20 rounded-[1.4rem]" />
-      <h1 className="rise mt-5" style={{ "--i": 1 } as React.CSSProperties}><Wordmark className="h-10 w-auto" /></h1>
+      <h1 className="rise"><Wordmark className="h-10 w-auto" /></h1>
       <p className="mt-4 text-base text-muted">Sign in to see your own meals and workouts.</p>
       {message && <div role="alert" className="alert mt-3">{message}</div>}
       <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); go("in"); }}>
