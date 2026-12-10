@@ -8,8 +8,8 @@ import { KIND_INFO, scaleFor, type Point, type ProgressKind } from "@/lib/progre
 const W = 320;
 const H = 190;
 const PAD = { left: 38, right: 14, top: 14, bottom: 26 };
-const LINE = "#2e8b57"; // the same green the week chart uses
-const SURFACE = "#f9fafb"; // matches bg-gray-50, used as the ring round each dot
+const LINE = "var(--accent-fg)"; // the accent colour, so it follows the chosen theme
+const SURFACE = "var(--card)"; // used as the ring round each dot
 
 function shortDate(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -46,21 +46,21 @@ export default function ProgressChart({ points, kind }: { points: Point[]; kind:
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={summary}
-        className="w-full touch-none rounded-lg bg-gray-50"
+        className="w-full touch-none rounded-3xl bg-card"
         onPointerMove={(e) => nearest(e.clientX, e.currentTarget.getBoundingClientRect())}
         onPointerDown={(e) => nearest(e.clientX, e.currentTarget.getBoundingClientRect())}
         onPointerLeave={() => setActive(null)}
       >
         {ticks.map((v, i) => (
           <g key={i}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#e5e7eb" strokeWidth="1" />
-            <text x={PAD.left - 5} y={y(v) + 3} fontSize="9" textAnchor="end" fill="#6b7280">{Math.round(v * 10) / 10}</text>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeOpacity="0.6" strokeWidth="1" />
+            <text x={PAD.left - 5} y={y(v) + 3} fontSize="9" textAnchor="end" fill="var(--muted)">{Math.round(v * 10) / 10}</text>
           </g>
         ))}
-        <text x={PAD.left} y={H - 7} fontSize="9" textAnchor={points.length === 1 ? "middle" : "start"} fill="#6b7280" transform={points.length === 1 ? `translate(${plotW / 2},0)` : undefined}>{shortDate(points[0].date)}</text>
-        {points.length > 1 && <text x={W - PAD.right} y={H - 7} fontSize="9" textAnchor="end" fill="#6b7280">{shortDate(last.date)}</text>}
+        <text x={PAD.left} y={H - 7} fontSize="9" textAnchor={points.length === 1 ? "middle" : "start"} fill="var(--muted)" transform={points.length === 1 ? `translate(${plotW / 2},0)` : undefined}>{shortDate(points[0].date)}</text>
+        {points.length > 1 && <text x={W - PAD.right} y={H - 7} fontSize="9" textAnchor="end" fill="var(--muted)">{shortDate(last.date)}</text>}
 
-        {a && <line x1={x(a.t)} x2={x(a.t)} y1={PAD.top} y2={PAD.top + plotH} stroke="#9ca3af" strokeWidth="1" />}
+        {a && <line x1={x(a.t)} x2={x(a.t)} y1={PAD.top} y2={PAD.top + plotH} stroke="var(--line)" strokeWidth="1" />}
         {points.length > 1 && (
           <polyline fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points={points.map((p) => `${x(p.t)},${y(p.value)}`).join(" ")} />
         )}
@@ -81,15 +81,15 @@ export default function ProgressChart({ points, kind }: { points: Point[]; kind:
           />
         ))}
         {/* The latest value is labeled directly; the rest come from the tooltip and the table. */}
-        <text x={Math.min(x(last.t), W - PAD.right - 2)} y={y(last.value) + (comingDown ? 17 : -9)} fontSize="10" fontWeight="700" textAnchor="end" fill="#111827">{last.value} {info.unit}</text>
+        <text x={Math.min(x(last.t), W - PAD.right - 2)} y={y(last.value) + (comingDown ? 17 : -9)} fontSize="10" fontWeight="800" textAnchor="end" fill="var(--ink)">{last.value} {info.unit}</text>
       </svg>
       {a && (
         <div
-          className="pointer-events-none absolute top-1 rounded-lg bg-white px-2 py-1 text-xs shadow ring-1 ring-gray-200"
+          className="pointer-events-none absolute top-1 rounded-lg bg-card2 px-2 py-1 text-xs shadow-lg ring-1 ring-line"
           style={{ left: `${Math.min(Math.max((x(a.t) / W) * 100, 18), 82)}%`, transform: "translateX(-50%)" }}
         >
-          <b className="block text-sm text-gray-900">{a.value} {info.unit}</b>
-          <span className="text-gray-600">{shortDate(a.date)}</span>
+          <b className="block text-sm text-ink">{a.value} {info.unit}</b>
+          <span className="text-muted">{shortDate(a.date)}</span>
         </div>
       )}
     </figure>

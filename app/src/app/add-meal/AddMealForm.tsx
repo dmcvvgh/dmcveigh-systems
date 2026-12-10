@@ -7,7 +7,7 @@ import { nowForInput, validateMeal } from "@/lib/meals";
 import { addMeal } from "@/lib/useMeals";
 import FoodLookup from "./FoodLookup";
 
-const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
+const field = "field";
 
 export default function AddMealForm() {
   const router = useRouter();
@@ -35,44 +35,44 @@ export default function AddMealForm() {
   }
 
   return (
-    <form onSubmit={save} noValidate className="mx-auto max-w-sm space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Add a meal by hand</h1>
+    <form onSubmit={save} noValidate className="page space-y-4">
+      <h1 className="h1">Add a meal by hand</h1>
       <FoodLookup
         onPick={(f) => setForm({ name: f.name, calories: String(f.calories), protein: String(f.protein), fats: String(f.fats), carbs: String(f.carbs) })}
       />
-      <label className="block text-sm font-medium">
+      <label className="label">
         What did you eat?
         <input className={field} value={form.name} onChange={set("name")} placeholder="Chicken rice bowl" />
       </label>
-      <label className="block text-sm font-medium">
+      <label className="label">
         Calories
         <input className={field} inputMode="decimal" value={form.calories} onChange={set("calories")} aria-invalid={!!errors.calories} />
-        {errors.calories && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.calories}</span>}
+        {errors.calories && <span role="alert" className="mt-1 block text-sm text-danger">{errors.calories}</span>}
       </label>
       <div className="grid grid-cols-3 gap-2">
         {(["protein", "fats", "carbs"] as const).map((k) => (
-          <label key={k} className="block text-sm font-medium capitalize">
+          <label key={k} className="label capitalize">
             {k} (g)
             <input className={field} inputMode="decimal" value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} />
-            {errors[k] && <span role="alert" className="mt-1 block text-xs text-red-700">{errors[k]}</span>}
+            {errors[k] && <span role="alert" className="mt-1 block text-xs text-danger">{errors[k]}</span>}
           </label>
         ))}
       </div>
-      <label className="block text-sm font-medium">
+      <label className="label">
         When did you eat it?
         <input className={field} type="datetime-local" value={timeValue} onChange={(e) => setEatenAt(e.target.value)} />
-        {errors.eatenAt && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.eatenAt}</span>}
+        {errors.eatenAt && <span role="alert" className="mt-1 block text-sm text-danger">{errors.eatenAt}</span>}
       </label>
       {saveError && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="alert">
           Could not save. Check your connection and try again.
         </p>
       )}
       <div className="flex gap-2">
-        <Link href="/" className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gray-200 font-semibold">
+        <Link href="/" className="btn-secondary flex-1">
           Cancel
         </Link>
-        <button type="submit" className="min-h-12 flex-1 rounded-xl bg-green-700 font-semibold text-white">
+        <button type="submit" className="btn-primary flex-1">
           Save meal
         </button>
       </div>

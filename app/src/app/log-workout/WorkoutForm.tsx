@@ -7,7 +7,7 @@ import { dayKey } from "@/lib/meals";
 import { addWorkout } from "@/lib/useWorkouts";
 import { validateWorkout } from "@/lib/workouts";
 
-const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
+const field = "field";
 const today = () => dayKey(new Date());
 
 export default function WorkoutForm() {
@@ -36,38 +36,38 @@ export default function WorkoutForm() {
   }
 
   return (
-    <form onSubmit={save} noValidate className="mx-auto max-w-sm space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Log a workout</h1>
-      <label className="block text-sm font-medium">
+    <form onSubmit={save} noValidate className="page space-y-4">
+      <h1 className="h1">Log a workout</h1>
+      <label className="label">
         Exercise
         <input className={field} value={form.exercise} onChange={set("exercise")} placeholder="Bench press" aria-invalid={!!errors.exercise} />
-        {errors.exercise && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.exercise}</span>}
+        {errors.exercise && <span role="alert" className="mt-1 block text-sm text-danger">{errors.exercise}</span>}
       </label>
-      <label className="block text-sm font-medium">
+      <label className="label">
         Weight lifted (pounds, leave empty if none)
         <input className={field} inputMode="decimal" value={form.weightLb} onChange={set("weightLb")} aria-invalid={!!errors.weightLb} />
-        {errors.weightLb && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.weightLb}</span>}
+        {errors.weightLb && <span role="alert" className="mt-1 block text-sm text-danger">{errors.weightLb}</span>}
       </label>
-      <label className="block text-sm font-medium">
+      <label className="label">
         Calories burned
         <input className={field} inputMode="decimal" value={form.caloriesBurned} onChange={set("caloriesBurned")} aria-invalid={!!errors.caloriesBurned} />
-        {errors.caloriesBurned && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.caloriesBurned}</span>}
+        {errors.caloriesBurned && <span role="alert" className="mt-1 block text-sm text-danger">{errors.caloriesBurned}</span>}
       </label>
-      <label className="block text-sm font-medium">
+      <label className="label">
         Day
         <input className={field} type="date" value={dateValue} onChange={(e) => setDate(e.target.value)} />
-        {errors.date && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.date}</span>}
+        {errors.date && <span role="alert" className="mt-1 block text-sm text-danger">{errors.date}</span>}
       </label>
       {saveError && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="alert">
           Could not save. Check your connection and try again.
         </p>
       )}
       <div className="flex gap-2">
-        <Link href="/" className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gray-200 font-semibold">
+        <Link href="/" className="btn-secondary flex-1">
           Cancel
         </Link>
-        <button type="submit" className="min-h-12 flex-1 rounded-xl bg-green-700 font-semibold text-white">
+        <button type="submit" className="btn-primary flex-1">
           Save workout
         </button>
       </div>

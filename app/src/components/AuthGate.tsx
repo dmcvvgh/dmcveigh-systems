@@ -4,10 +4,12 @@
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import AccountMenu from "./AccountMenu";
+import BottomNav from "./BottomNav";
 
-const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
-const primary = "min-h-12 rounded-xl bg-green-700 px-4 font-semibold text-white";
-const secondary = "min-h-12 rounded-xl bg-gray-200 px-4 font-semibold text-gray-900";
+const field = "field";
+const primary = "btn-primary";
+const secondary = "btn-secondary";
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined); // undefined = still checking
@@ -19,15 +21,16 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (session === undefined) return <p className="p-4 text-sm text-gray-600">Loading...</p>;
+  if (session === undefined) return <p className="p-4 text-sm text-muted">Loading...</p>;
   if (!session) return <SignIn />;
   return (
     <>
-      <div className="flex items-center justify-between gap-2 bg-gray-100 px-4 py-2 text-xs text-gray-700">
-        <span className="truncate">Signed in as {session.user.email}</span>
-        <button className="min-h-8 rounded-lg px-2 font-semibold underline" onClick={() => supabase().auth.signOut()}>Sign out</button>
-      </div>
+      <header className="mx-auto flex w-full max-w-md items-center justify-between px-4 pb-1 pt-4">
+        <span className="text-lg font-extrabold tracking-tight">Fitness Tracker</span>
+        <AccountMenu email={session.user.email ?? ""} />
+      </header>
       {children}
+      <BottomNav />
     </>
   );
 }
@@ -53,16 +56,16 @@ function SignIn() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-4">
-      <h1 className="text-xl font-semibold">Fitness and Calorie Tracker</h1>
-      <p className="mt-1 text-sm text-gray-600">Sign in to see your own meals and workouts.</p>
-      {message && <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{message}</div>}
+    <main className="page pt-12">
+      <h1 className="h1">Fitness and Calorie Tracker</h1>
+      <p className="mt-2 text-base text-muted">Sign in to see your own meals and workouts.</p>
+      {message && <div role="alert" className="alert mt-3">{message}</div>}
       <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); go("in"); }}>
-        <label className="block text-sm font-medium">
+        <label className="label">
           Email
           <input className={field} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="block text-sm font-medium">
+        <label className="label">
           Password
           <input className={field} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
