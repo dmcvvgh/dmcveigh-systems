@@ -2,54 +2,10 @@
 
 > Lab 8. Pattern: **Extract**. Model: Gemini (`GEMINI_MODEL` in `app/.env.local`).
 > Related requirements: FR-1 (log food with macros), NFR-3 (fast logging), NFR-1 (privacy).
->
-> Fill in each section in your own words. Replace the `_..._` lines with your answer.
-> The questions under each heading are only prompts; delete them when you are done if you like.
 
 ## Spec (one paragraph)
 
-<!--
-The lab asks for one paragraph covering: what goes in, what comes out,
-what the user does with it, and what happens when the model is wrong.
-Write the sections below first, then join them into this paragraph.
--->
-
-_Write your one-paragraph spec here._
-
----
-
-### What goes in
-
-<!-- What does the user type? One meal or a whole day? Are amounts required ("2 eggs") or can they be vague ("some rice")? Is there a length limit? -->
-
-_..._
-
-### What comes out
-
-<!-- The four numbers: calories, protein (g), fats (g), carbs (g). Anything else? A list of the items found? A confidence level? Every field you add is one more thing to check in the eval. -->
-
-_..._
-
-### What the user does with it
-
-<!-- Do the numbers fill in your existing food-entry form for the user to check and edit before saving, or save straight away? How does this help the ~7 second target in NFR-3? -->
-
-_..._
-
-### When the model is wrong
-
-<!-- What does the user see, and how do they recover, when:
-     - the numbers are off (e.g. 300 cal for a 900 cal burrito)?
-     - the input is not food at all ("what's the weather")?
-     - the call fails or times out, or there is no API key? -->
-
-_..._
-
-### Privacy
-
-<!-- NFR-1: user data is not shared with third parties without consent. The meal text is sent to Google. What will you tell the user, and where in the app? -->
-
-_..._
+Spec: The spec is to make a more automatic way to track macros. What goes in is words typed by the user about what they ate. If they give something vague, a pop up should appear with some estimated ingredients based on a general recipe, which the user will be asked to confirm/edit. If they add more specific ingredients, confidence will be higher. The numbers that come out should be necessary macro information such as calories, protein, fat, carbs. This should be where it returns the list of estimated ingredients if necessary and confirm the ingredients that the user typed: ie. eggs x2, etc. With the numbers, they should be confirmed with the user before saved. When the numbers are clearly wrong, the user should still be able to edit the data before saving or if they come back to the meal log. If the input is anything other than a food, ingredient, meal, or drink, the api should return something like "sorry, I can't detect that, try again" but make it more friendly. In terms of privacy, there should be a privacy notice under the account tab explaining macro data is through gemini and data is being stored through supabase.
 
 ---
 
