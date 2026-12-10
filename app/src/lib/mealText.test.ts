@@ -131,3 +131,13 @@ describe("schema sent to Gemini", () => {
     for (const k of ["kind", "confidence", "items", "calories", "protein", "fats", "carbs", "estimated", "quantity"]) expect(text).toContain(`"${k}"`);
   });
 });
+
+describe("errorDetail for quota errors", () => {
+  it("keeps which limit was hit and how long to wait", () => {
+    const msg = '{"error":{"code":429,"message":"You exceeded your current quota, please check your plan. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash\\nPlease retry in 37.2s.","status":"RESOURCE_EXHAUSTED"}}';
+    const d = errorDetail(new Error(msg));
+    expect(d).toMatch(/^429 quota exceeded\./);
+    expect(d).toContain("generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash");
+    expect(d).toContain("retry in 37.2s");
+  });
+});

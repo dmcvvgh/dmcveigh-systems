@@ -91,8 +91,18 @@ export function checkCalories(item: MealItem): MealItem {
 
 /** A short, safe description of a failed call: anything that looks like an API key is hidden. */
 export function errorDetail(e: unknown): string {
-  const text = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
-  return text.replace(/AIza[0-9A-Za-z_-]{10,}/g, "[key hidden]").replace(/\s+/g, " ").slice(0, 300);
+  const text = (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
+    .replace(/AIza[0-9A-Za-z_-]{10,}/g, "[key hidden]")
+    .replace(/\\n/g, " ")
+    .replace(/\s+/g, " ");
+  // For quota errors (429), keep the part that says WHICH limit was hit, e.g.
+  // "Quota exceeded for metric: ...free_tier_requests, limit: 20, model: ..." and "retry in 37s".
+  const quota = text.match(/Quota exceeded for metric:[^*\]}"]*/i)?.[0]?.trim();
+  const retry = text.match(/retry in ([\d.]+)s/i)?.[0];
+  if (/"code":\s*429|RESOURCE_EXHAUSTED/.test(text)) {
+    return ["429 quota exceeded.", quota, retry].filter(Boolean).join(" ").slice(0, 400);
+  }
+  return text.slice(0, 300);
 }
 
 /** Checks a raw reply. Anything that is not valid JSON in the right shape is a "bad-reply". */

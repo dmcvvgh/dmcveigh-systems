@@ -52,8 +52,22 @@ for (const [i, c] of cases.entries()) {
   if (i > 0) await sleep(PAUSE_MS);
   let { result, usage, detail } = await estimateMealFromText(c.input, { model });
   if (result.kind === "error" && result.code === "api-failed") {
-    // The free tier sometimes refuses calls that come too fast: wait, then try once more.
-    await sleep(RETRY_MS);
+    if (detail && /^429/.test(detail) && /per ?day|limit: 0\b/i.test(detail)) {
+      // A daily limit, or no free calls at all for this model: waiting will not help, so stop
+      // here instead of saving a run full of errors.
+      console.log(`\nStopped at row #${c.id}: ${detail}`);
+      console.log(
+        "This is a DAILY free-tier limit (or this model has no free calls). Nothing was saved.\n" +
+          "Either wait until it resets (midnight Pacific time), or set GEMINI_MODEL in app/.env.local\n" +
+          "to a model that has free calls (check aistudio.google.com/rate-limit), then run npm run eval again.",
+      );
+      process.exit(1);
+    }
+    // A per-minute limit or a brief failure: wait (as long as Google asks, up to 70 s), then try once more.
+    const asked = Number(detail?.match(/retry in ([\d.]+)s/i)?.[1]);
+    const wait = Number.isFinite(asked) ? Math.min(70, Math.ceil(asked) + 2) * 1000 : RETRY_MS;
+    console.log(`      (call failed, waiting ${Math.round(wait / 1000)} s and trying again)`);
+    await sleep(wait);
     ({ result, usage, detail } = await estimateMealFromText(c.input, { model }));
   }
   if (detail) console.log(`      Gemini error: ${detail}`);
