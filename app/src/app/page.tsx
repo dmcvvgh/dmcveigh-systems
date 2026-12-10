@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Bar from "@/components/Bar";
+import { Wordmark } from "@/components/Logo";
 import CountUp from "@/components/CountUp";
 import { useTheme } from "@/components/ThemeProvider";
 import Ring from "@/components/Ring";
@@ -38,7 +39,7 @@ export default function Today() {
   if (!profile) {
     return (
       <main className="page">
-        <h1 className="h1">Fitness and Calorie Tracker</h1>
+        <h1><Wordmark className="h-12 w-auto" /></h1>
         <p className="mt-2 text-base text-muted">Set your goal to get a weekly calorie budget.</p>
         <Link href="/setup" className="btn-primary mt-6 w-full">Set up my plan</Link>
       </main>
