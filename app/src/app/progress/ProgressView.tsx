@@ -7,7 +7,7 @@ import { dayKey } from "@/lib/meals";
 import { changeSince, KIND_INFO, pointsFor, validateEntry, type ProgressKind } from "@/lib/progress";
 import { addProgress, useProgress } from "@/lib/useProgress";
 
-const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
+const field = "field";
 const today = () => dayKey(new Date());
 
 export default function ProgressView() {
@@ -38,43 +38,44 @@ export default function ProgressView() {
   }
 
   return (
-    <main className="mx-auto max-w-sm space-y-4 p-4 pb-8">
-      <h1 className="text-xl font-semibold">Your progress</h1>
+    <main className="page space-y-4 pb-8">
+      <h1 className="h1">Your progress</h1>
 
-      <div role="tablist" aria-label="What to show" className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1">
+      <div role="tablist" aria-label="What to show" className="grid grid-cols-2 gap-1 rounded-full bg-card p-1">
         {(Object.keys(KIND_INFO) as ProgressKind[]).map((k) => (
           <button key={k} role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setErrors({}); }}
-            className={`min-h-11 rounded-lg text-sm font-semibold ${kind === k ? "bg-white shadow" : "text-gray-600"}`}>
+            className={`min-h-11 rounded-full text-sm font-bold ${kind === k ? "bg-accent text-accent-ink" : "text-muted"}`}>
             {KIND_INFO[k].label}
           </button>
         ))}
       </div>
 
-      {!loaded && <p className="text-sm text-gray-600">Loading...</p>}
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">Could not load your measurements. Check your connection and refresh.</p>}
+      {!loaded && <p className="text-sm text-muted">Loading...</p>}
+      {error && <p role="alert" className="alert">Could not load your measurements. Check your connection and refresh.</p>}
 
       {loaded && !error && (
         points.length === 0 ? (
-          <div className="rounded-xl bg-gray-50 p-4 text-sm text-gray-700">
+          <div className="card text-sm text-muted">
             <p className="font-medium">No {info.label.toLowerCase()} measurements yet.</p>
             <p className="mt-1">Add one below. After two or more you will see a line.</p>
           </div>
         ) : (
           <section aria-label={`${info.label} graph`}>
-            <h2 className="text-base font-semibold">{info.label} ({info.unit})</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wide text-muted">{info.label}</h2>
+            <p className="text-6xl font-extrabold tabular-nums tracking-tight">{points[points.length - 1].value}<span className="ml-1 text-xl font-bold text-muted">{info.unit}</span></p>
             {change !== null && (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm font-medium text-accent-fg">
                 {change === 0 ? "No change" : `${change > 0 ? "Up" : "Down"} ${Math.abs(change)} ${info.unit}`} since {points[0].date}
               </p>
             )}
             <ProgressChart points={points} kind={kind} />
             <details className="mt-2 text-sm">
-              <summary className="min-h-11 cursor-pointer py-2 font-medium text-green-800">Show as table</summary>
+              <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent-fg">Show as table</summary>
               <table className="w-full text-left">
-                <thead><tr className="text-gray-600"><th className="py-1 font-medium">Date</th><th className="py-1 font-medium">{info.label} ({info.unit})</th></tr></thead>
+                <thead><tr className="text-muted"><th className="py-1 font-medium">Date</th><th className="py-1 font-medium">{info.label} ({info.unit})</th></tr></thead>
                 <tbody>
                   {[...points].reverse().map((p) => (
-                    <tr key={p.id} className="border-t border-gray-100"><td className="py-1">{p.date}</td><td className="py-1">{p.value}</td></tr>
+                    <tr key={p.id} className="border-t border-line"><td className="py-1">{p.date}</td><td className="py-1">{p.value}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -83,25 +84,25 @@ export default function ProgressView() {
         )
       )}
 
-      <form onSubmit={save} noValidate className="space-y-3 rounded-xl bg-gray-50 p-3" aria-label="Add a measurement">
+      <form onSubmit={save} noValidate className="space-y-3 card" aria-label="Add a measurement">
         <h2 className="text-sm font-semibold">Add a {info.label.toLowerCase()} measurement</h2>
-        <label className="block text-sm font-medium">
+        <label className="label">
           {info.label} ({info.unit})
           <input className={field} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} aria-invalid={!!errors.value} />
-          {errors.value && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.value}</span>}
+          {errors.value && <span role="alert" className="mt-1 block text-sm text-danger">{errors.value}</span>}
         </label>
-        <label className="block text-sm font-medium">
+        <label className="label">
           Date
           <input className={field} type="date" value={date ?? defaultDate} max={defaultDate} onChange={(e) => setDate(e.target.value)} />
-          {errors.date && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.date}</span>}
+          {errors.date && <span role="alert" className="mt-1 block text-sm text-danger">{errors.date}</span>}
         </label>
-        {saveError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">Could not save. Check your connection and try again.</p>}
-        <button type="submit" disabled={saving} className="min-h-12 w-full rounded-xl bg-green-700 font-semibold text-white disabled:opacity-60">
+        {saveError && <p role="alert" className="alert">Could not save. Check your connection and try again.</p>}
+        <button type="submit" disabled={saving} className="btn-primary w-full">
           {saving ? "Saving..." : "Save measurement"}
         </button>
       </form>
 
-      <Link href="/" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gray-200 font-semibold">Back to today</Link>
+      <Link href="/" className="btn-secondary w-full">Back to today</Link>
     </main>
   );
 }

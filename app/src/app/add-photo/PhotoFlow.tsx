@@ -20,8 +20,8 @@ type Stage =
   | { name: "not-food" }
   | { name: "failed" };
 
-const primary = "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-green-700 px-4 font-semibold text-white";
-const secondary = "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gray-200 px-4 font-semibold text-gray-900";
+const primary = "btn-primary flex-1";
+const secondary = "btn-secondary flex-1";
 
 export default function PhotoFlow() {
   const router = useRouter();
@@ -102,15 +102,15 @@ export default function PhotoFlow() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Add a meal from a photo</h1>
+    <div className="page space-y-4">
+      <h1 className="h1">Add a meal from a photo</h1>
 
       {stage.name === "choose" && (
         <section className="space-y-3">
-          <p className="text-sm text-gray-600">Your meal photo is not saved. In this version the food estimate is a sample, not real recognition.</p>
-          {fileError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{fileError}</p>}
-          <label className="grid h-48 cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-blue-400 bg-blue-50 text-center">
-            <span className="text-base font-semibold">Take or choose a photo<br /><small className="font-normal text-gray-600">JPG or PNG, under 10 MB</small></span>
+          <p className="text-sm text-muted">Your meal photo is not saved. In this version the food estimate is a sample, not real recognition.</p>
+          {fileError && <p role="alert" className="alert">{fileError}</p>}
+          <label className="grid h-48 cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-accent bg-accent-soft text-center">
+            <span className="text-base font-semibold">Take or choose a photo<br /><small className="font-normal text-muted">JPG or PNG, under 10 MB</small></span>
             <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={onChoose} aria-label="Choose a meal photo" />
           </label>
           <div className="flex gap-2">
@@ -122,16 +122,16 @@ export default function PhotoFlow() {
 
       {preview && stage.name !== "choose" && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={preview} alt="Your meal" className="h-40 w-full rounded-xl object-cover" />
+        <img src={preview} alt="Your meal" className="h-44 w-full rounded-3xl object-cover" />
       )}
 
-      {stage.name === "reading" && <p role="status" className="text-sm text-gray-700">Reading your photo...</p>}
+      {stage.name === "reading" && <p role="status" className="text-sm text-muted">Reading your photo...</p>}
 
       {stage.name === "review" && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Is this right?</h2>
+          <h2 className="text-xl font-extrabold">Is this right?</h2>
           {stage.isSample && (
-            <p className="rounded-lg bg-yellow-50 p-2 text-sm text-yellow-900">Sample estimate, not real recognition yet. Please check and fix it.</p>
+            <p className="rounded-2xl bg-warn-soft p-3 text-sm font-medium text-warn">Sample estimate, not real recognition yet. Please check and fix it.</p>
           )}
           <MealReview
             rows={rows}
@@ -148,7 +148,7 @@ export default function PhotoFlow() {
       {stage.name === "not-food" && (
         <section className="space-y-3">
           <p className="text-base font-medium">Uh oh! I can&apos;t recognize your meal! Would you like me to add it to your progress photos?</p>
-          {formError && <p role="alert" className="text-sm text-red-700">{formError}</p>}
+          {formError && <p role="alert" className="text-sm text-danger">{formError}</p>}
           <div className="flex gap-2">
             <button type="button" className={secondary} onClick={() => router.push("/")}>Discard</button>
             <button type="button" className={primary} onClick={saveProgressPhoto}>Add to progress photos</button>

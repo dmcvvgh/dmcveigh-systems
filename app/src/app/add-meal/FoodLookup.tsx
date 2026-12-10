@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FOOD_ERRORS, scaleFood, type FoodErrorCode, type FoodResult } from "@/lib/food";
 
-const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
+const field = "field";
 
 export interface Picked { name: string; calories: number; protein: number; fats: number; carbs: number }
 
@@ -41,41 +41,41 @@ export default function FoodLookup({ onPick }: { onPick: (food: Picked) => void 
   const amountOk = Number.isFinite(amount) && amount > 0;
 
   return (
-    <section aria-label="Look up a food" className="space-y-2 rounded-xl bg-gray-50 p-3">
+    <section aria-label="Look up a food" className="space-y-2 card">
       <h2 className="text-sm font-semibold">Look up a food (optional)</h2>
       <div className="grid grid-cols-[1fr_5rem] gap-2">
-        <label className="block text-sm font-medium">
+        <label className="label">
           Food name
           <input className={field} value={q} placeholder="greek yogurt" onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }} />
         </label>
-        <label className="block text-sm font-medium">
+        <label className="label">
           Grams
           <input className={field} inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
         </label>
       </div>
-      <button type="button" disabled={busy} onClick={search} className="min-h-11 w-full rounded-xl bg-gray-800 font-semibold text-white disabled:opacity-60">
+      <button type="button" disabled={busy} onClick={search} className="btn-secondary w-full">
         {busy ? "Looking..." : "Look up"}
       </button>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {results && results.length === 0 && <p className="text-sm text-gray-600">No matches. Try another name, or enter the numbers by hand.</p>}
-      {results && results.length > 0 && !amountOk && <p role="alert" className="text-sm text-red-700">Enter the grams you ate, like 150.</p>}
+      {error && <p role="alert" className="alert">{error}</p>}
+      {results && results.length === 0 && <p className="text-sm text-muted">No matches. Try another name, or enter the numbers by hand.</p>}
+      {results && results.length > 0 && !amountOk && <p role="alert" className="text-sm text-danger">Enter the grams you ate, like 150.</p>}
       {results && results.length > 0 && amountOk && (
         <ul className="space-y-1">
           {results.map((r, i) => {
             const s = scaleFood(r, amount);
             return (
               <li key={`${r.name}-${i}`}>
-                <button type="button" onClick={() => onPick(s)} className="w-full rounded-lg border border-gray-300 bg-white p-2 text-left text-sm">
+                <button type="button" onClick={() => onPick(s)} className="w-full rounded-2xl border border-line bg-card2 p-3 text-left text-sm">
                   <span className="block font-medium">{s.name}</span>
-                  <span className="text-gray-600">{amount} g: {s.calories} cal, {s.protein} g protein, {s.fats} g fat, {s.carbs} g carbs</span>
+                  <span className="text-muted">{amount} g: {s.calories} cal, {s.protein} g protein, {s.fats} g fat, {s.carbs} g carbs</span>
                 </button>
               </li>
             );
           })}
         </ul>
       )}
-      <p className="text-xs text-gray-500">Data from Open Food Facts. Check the numbers before you save.</p>
+      <p className="text-xs text-muted">Data from Open Food Facts. Check the numbers before you save.</p>
     </section>
   );
 }

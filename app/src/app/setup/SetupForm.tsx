@@ -20,15 +20,15 @@ const LABELS: Record<string, string> = {
   weightLb: "Weight",
   intensity: "Training intensity",
 };
-const input = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
-const primary = "min-h-12 rounded-xl bg-green-700 px-4 font-semibold text-white";
-const secondary = "min-h-12 rounded-xl bg-gray-200 px-4 font-semibold text-gray-900";
+const input = "field";
+const primary = "btn-primary";
+const secondary = "btn-secondary";
 
 type Step = "biometrics" | "confirm" | "goal";
 
 export default function SetupForm() {
   const { loaded, profile } = useProfile();
-  if (!loaded) return <p className="p-4 text-sm text-gray-600">Loading...</p>;
+  if (!loaded) return <p className="p-4 text-sm text-muted">Loading...</p>;
   // `key` re-creates the form with the saved values the first time they are known.
   return <Form key={profile ? "saved" : "new"} saved={profile} />;
 }
@@ -92,9 +92,9 @@ function Form({ saved }: { saved: Profile | null }) {
   const toggleDay = (d: number) => setHeavy((h) => (h.includes(d) ? h.filter((x) => x !== d) : [...h, d]));
 
   return (
-    <div className="mx-auto max-w-sm p-4">
-      <h1 className="text-xl font-semibold">{saved ? "Update your plan" : "Set up your plan"}</h1>
-      <p className="mt-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-700">
+    <div className="page">
+      <h1 className="h1">{saved ? "Update your plan" : "Set up your plan"}</h1>
+      <p className="mt-2 rounded-2xl bg-card p-3 text-xs text-muted">
         <strong>Privacy:</strong> When you use &ldquo;Describe a meal&rdquo;, the text you type is sent to Google Gemini to estimate
         its calories and macros. Your plan, meals, and workouts are stored in your private account in Supabase,
         visible only to you.
@@ -102,15 +102,15 @@ function Form({ saved }: { saved: Profile | null }) {
 
       {step === "biometrics" && (
         <section className="mt-4 space-y-4" aria-label="About you">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted">
             Step 1 of 2. These numbers set your calorie budget. They are saved to your private account.
           </p>
           {missing.length > 0 && (
-            <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+            <div role="alert" className="alert">
               Please fill in: {missing.map((k) => LABELS[k] ?? k).join(", ")}.
             </div>
           )}
-          <label className="block text-sm font-medium">
+          <label className="label">
             Sex
             <select className={input} value={sex} onChange={(e) => setSex(e.target.value)}>
               <option value="">Choose...</option>
@@ -118,19 +118,19 @@ function Form({ saved }: { saved: Profile | null }) {
               <option value="male">Male</option>
             </select>
           </label>
-          <label className="block text-sm font-medium">
+          <label className="label">
             Date of birth
             <input className={input} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="label">
             Height (inches, for example 5&apos;10&quot; is 70)
             <input className={input} inputMode="decimal" value={heightIn} onChange={(e) => setHeightIn(e.target.value)} />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="label">
             Weight (pounds)
             <input className={input} inputMode="decimal" value={weightLb} onChange={(e) => setWeightLb(e.target.value)} />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="label">
             How intense do you want to train?
             <select className={input} value={intensity} onChange={(e) => setIntensity(e.target.value)}>
               <option value="">Choose...</option>
@@ -147,8 +147,8 @@ function Form({ saved }: { saved: Profile | null }) {
 
       {step === "confirm" && (
         <section className="mt-4 space-y-4" aria-label="Confirm">
-          <p className="text-sm text-gray-600">Check these before you set a goal. Wrong numbers give a wrong budget.</p>
-          <dl className="grid grid-cols-2 gap-2 rounded-lg bg-gray-50 p-3 text-sm">
+          <p className="text-sm text-muted">Check these before you set a goal. Wrong numbers give a wrong budget.</p>
+          <dl className="grid grid-cols-2 gap-2 rounded-2xl bg-card p-3 text-sm">
             <dt>Sex</dt><dd className="font-medium capitalize">{sex}</dd>
             <dt>Age</dt><dd className="font-medium">{entered.age} (born {birthDate})</dd>
             <dt>Height</dt><dd className="font-medium">{heightIn} in</dd>
@@ -164,11 +164,11 @@ function Form({ saved }: { saved: Profile | null }) {
 
       {step === "goal" && (
         <section className="mt-4 space-y-4" aria-label="Goal">
-          <p className="text-sm text-gray-600">Step 2 of 2. Your goal and your heavy lifting days.</p>
+          <p className="text-sm text-muted">Step 2 of 2. Your goal and your heavy lifting days.</p>
           {goalError && (
-            <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{goalError}</div>
+            <div role="alert" className="alert">{goalError}</div>
           )}
-          <label className="block text-sm font-medium">
+          <label className="label">
             Goal
             <select className={input} value={direction} onChange={(e) => setDirection(e.target.value)}>
               <option value="">Choose...</option>
@@ -176,11 +176,11 @@ function Form({ saved }: { saved: Profile | null }) {
               <option value="bulk">Bulk weight</option>
             </select>
           </label>
-          <label className="block text-sm font-medium">
+          <label className="label">
             How many pounds?
             <input className={input} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="label">
             By when?
             <input className={input} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
@@ -193,22 +193,22 @@ function Form({ saved }: { saved: Profile | null }) {
                   type="button"
                   aria-pressed={heavy.includes(d)}
                   onClick={() => toggleDay(d)}
-                  className={`min-h-11 rounded-lg border px-0 text-sm font-medium ${
-                    heavy.includes(d) ? "border-green-700 bg-green-700 text-white" : "border-gray-300 bg-white"
+                  className={`min-h-11 rounded-full border px-0 text-sm font-bold ${
+                    heavy.includes(d) ? "border-accent bg-accent text-accent-ink" : "border-line bg-card"
                   }`}
                 >
                   {name}
                 </button>
               ))}
             </div>
-            <p className="mt-1 text-xs text-gray-600">
+            <p className="mt-1 text-xs text-muted">
               {heavy.length === 0
                 ? "None picked: your calories will be split evenly across the week."
                 : "These days get more calories, and the other days get fewer."}
             </p>
           </fieldset>
           {saveError && (
-            <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+            <div role="alert" className="alert">
               Could not save. Check your connection and try again.
             </div>
           )}
@@ -220,18 +220,18 @@ function Form({ saved }: { saved: Profile | null }) {
       )}
 
       {unsafe && (
-        <div role="dialog" aria-modal="true" aria-label="Start with a smaller goal" className="fixed inset-0 grid place-items-center bg-black/40 p-4">
-          <div className="max-w-sm rounded-2xl bg-white p-4 shadow-xl">
-            <h2 className="text-lg font-semibold">Let&apos;s start smaller</h2>
-            <ul className="mt-2 list-disc pl-5 text-sm text-gray-700">
+        <div role="dialog" aria-modal="true" aria-label="Start with a smaller goal" className="fixed inset-0 grid place-items-center bg-black/60 p-4">
+          <div className="max-w-sm rounded-3xl bg-card p-5 shadow-xl">
+            <h2 className="text-xl font-extrabold">Let&apos;s start smaller</h2>
+            <ul className="mt-2 list-disc pl-5 text-sm text-muted">
               {unsafe.reasons.map((r) => <li key={r}>{r}</li>)}
             </ul>
             {unsafe.saferAmountLb > 0 ? (
-              <p className="mt-2 text-sm text-gray-700">
+              <p className="mt-2 text-sm text-muted">
                 A safer first goal for that date is {unsafe.saferAmountLb} lb. You can work up to a bigger goal later.
               </p>
             ) : (
-              <p className="mt-2 text-sm text-gray-700">Try a later date or a smaller amount.</p>
+              <p className="mt-2 text-sm text-muted">Try a later date or a smaller amount.</p>
             )}
             <div className="mt-4 flex gap-2">
               <button className={`${secondary} flex-1`} onClick={() => setUnsafe(null)}>Change my goal</button>

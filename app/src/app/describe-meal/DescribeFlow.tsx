@@ -27,9 +27,9 @@ const FAILED_MESSAGES: Record<string, string> = {
 };
 const DEFAULT_FAILED = "Something went wrong getting your estimate.";
 
-const field = "w-full rounded-lg border border-gray-300 px-3 py-3 text-base";
-const primary = "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-green-700 px-4 font-semibold text-white disabled:opacity-50";
-const secondary = "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gray-200 px-4 font-semibold text-gray-900";
+const field = "field";
+const primary = "btn-primary flex-1";
+const secondary = "btn-secondary flex-1";
 
 function toRow(item: MealItem): Row {
   const name = item.quantity ? `${item.name} (${item.quantity})` : item.name;
@@ -88,12 +88,12 @@ export default function DescribeFlow() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Describe a meal</h1>
+    <div className="page space-y-4">
+      <h1 className="h1">Describe a meal</h1>
 
       {(stage.name === "write" || stage.name === "estimating") && (
         <form onSubmit={estimate} className="space-y-3">
-          <label className="block text-sm font-medium">
+          <label className="label">
             What did you eat?
             <textarea
               className={`${field} mt-1 h-28`}
@@ -104,9 +104,9 @@ export default function DescribeFlow() {
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <p className="text-right text-xs text-gray-500">{text.length}/{MAX_TEXT}</p>
-          <p className="text-xs text-gray-600">Your description is sent to Google Gemini to estimate macros. You can check and edit everything before saving.</p>
-          {stage.name === "estimating" && <p role="status" className="text-sm text-gray-700">Estimating your meal...</p>}
+          <p className="text-right text-xs text-muted">{text.length}/{MAX_TEXT}</p>
+          <p className="text-xs text-muted">Your description is sent to Google Gemini to estimate macros. You can check and edit everything before saving.</p>
+          {stage.name === "estimating" && <p role="status" className="text-sm text-muted">Estimating your meal...</p>}
           <div className="flex gap-2">
             <Link href="/" className={secondary}>Cancel</Link>
             <button type="submit" className={primary} disabled={stage.name === "estimating" || trimmed.length === 0}>
@@ -118,8 +118,8 @@ export default function DescribeFlow() {
 
       {stage.name === "review" && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Is this right?</h2>
-          <p className="text-sm text-gray-600">&ldquo;{trimmed}&rdquo;</p>
+          <h2 className="text-xl font-extrabold">Is this right?</h2>
+          <p className="text-sm text-muted">&ldquo;{trimmed}&rdquo;</p>
           <MealReview
             rows={rows}
             onRowsChange={setRows}
@@ -131,10 +131,10 @@ export default function DescribeFlow() {
           />
           {stage.showGuessNotice && (
             // Pop-up for vague meals (low confidence): the ingredients are a guess, so ask the user to check them.
-            <div className="fixed inset-0 z-10 grid place-items-center bg-black/40 p-4">
-              <div role="dialog" aria-modal="true" aria-labelledby="guess-title" className="max-w-sm space-y-3 rounded-2xl bg-white p-4 shadow-lg">
-                <h3 id="guess-title" className="text-lg font-semibold">We guessed some ingredients</h3>
-                <p className="text-sm text-gray-700">
+            <div className="fixed inset-0 z-10 grid place-items-center bg-black/60 p-4">
+              <div role="dialog" aria-modal="true" aria-labelledby="guess-title" className="max-w-sm space-y-3 rounded-3xl bg-card p-5 shadow-xl">
+                <h3 id="guess-title" className="text-xl font-extrabold">We guessed some ingredients</h3>
+                <p className="text-sm text-muted">
                   Your description didn&apos;t list everything, so we filled in a typical recipe. The highlighted items are estimates.
                   Change anything that&apos;s different, like steak instead of chicken, or remove what you didn&apos;t have.
                 </p>
@@ -160,7 +160,7 @@ export default function DescribeFlow() {
       {stage.name === "failed" && (
         <section className="space-y-3">
           <p role="alert" className="text-base font-medium">Sorry, the search failed. {stage.message}</p>
-          <p className="text-sm text-gray-600">You can try again, enter the meal by hand, or exit.</p>
+          <p className="text-sm text-muted">You can try again, enter the meal by hand, or exit.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={secondary} onClick={() => setStage({ name: "write" })}>Try again</button>
             <Link href="/add-meal" className={primary}>Enter by hand</Link>

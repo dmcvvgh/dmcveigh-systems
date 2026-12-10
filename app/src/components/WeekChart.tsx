@@ -1,16 +1,9 @@
-// Eaten versus burned for the days of this week so far (S3-AC6). Plain SVG, no chart library.
+// Eaten versus burned for the days of this week so far (S3-AC6). Plain SVG bars, no chart library.
+// Today's pair is full strength; earlier days are a little softer; days that have not happened are empty.
 const LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
 const W = 300;
-const H = 120;
-const PAD = { left: 8, right: 8, top: 8, bottom: 20 };
-
-function path(values: (number | null)[], max: number): string {
-  const step = (W - PAD.left - PAD.right) / 6;
-  return values
-    .map((v, i) => (v === null ? null : `${PAD.left + i * step},${PAD.top + (1 - v / max) * (H - PAD.top - PAD.bottom)}`))
-    .filter(Boolean)
-    .join(" ");
-}
+const H = 130;
+const PAD = { left: 6, right: 6, top: 8, bottom: 22 };
 
 export default function WeekChart({
   eaten,
@@ -21,29 +14,36 @@ export default function WeekChart({
   burned: (number | null)[];
   todayIndex: number;
 }) {
-  const max = Math.max(1, ...eaten.map((v) => v ?? 0), ...burned.map((v) => v ?? 0)) * 1.1;
-  const step = (W - PAD.left - PAD.right) / 6;
+  const max = Math.max(1, ...eaten.map((v) => v ?? 0), ...burned.map((v) => v ?? 0)) * 1.05;
+  const slot = (W - PAD.left - PAD.right) / 7;
+  const bar = 13;
+  const plotH = H - PAD.top - PAD.bottom;
+  const h = (v: number) => Math.max(3, (v / max) * plotH);
   const summary = `Eaten versus burned, days so far this week. Today: ${eaten[todayIndex] ?? 0} eaten, ${burned[todayIndex] ?? 0} burned.`;
   return (
-    <figure className="mt-3">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} className="w-full rounded-lg bg-gray-50">
-        {LETTERS.map((l, i) => (
-          <text key={i} x={PAD.left + i * step} y={H - 5} fontSize="10" textAnchor="middle" fill={i === todayIndex ? "#15803d" : "#6b7280"} fontWeight={i === todayIndex ? 700 : 400}>
-            {l}
-          </text>
-        ))}
-        <polyline fill="none" stroke="#e08e45" strokeWidth="3" strokeLinejoin="round" points={path(burned, max)} />
-        <polyline fill="none" stroke="#2e8b57" strokeWidth="3" strokeLinejoin="round" points={path(eaten, max)} />
-        {eaten.map((v, i) =>
-          v === null ? null : (
-            <circle key={i} cx={PAD.left + i * step} cy={PAD.top + (1 - v / max) * (H - PAD.top - PAD.bottom)} r="3" fill="#2e8b57" />
-          ),
-        )}
+    <figure>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} className="w-full">
+        {LETTERS.map((l, i) => {
+          const cx = PAD.left + slot * i + slot / 2;
+          const e = eaten[i];
+          const b = burned[i];
+          const op = i === todayIndex ? 1 : 0.55;
+          return (
+            <g key={i}>
+              {b !== null && <rect x={cx - bar - 1} y={PAD.top + plotH - h(b)} width={bar} height={h(b)} rx={5} fill="var(--burn)" opacity={op} />}
+              {e !== null && <rect x={cx + 1} y={PAD.top + plotH - h(e)} width={bar} height={h(e)} rx={5} fill="var(--accent)" opacity={op} />}
+              {b === null && e === null && <rect x={cx - 6} y={PAD.top + plotH - 4} width={12} height={4} rx={2} fill="var(--card2)" />}
+              <text x={cx} y={H - 6} fontSize="11" textAnchor="middle" fill={i === todayIndex ? "var(--ink)" : "var(--muted)"} fontWeight={i === todayIndex ? 800 : 500}>
+                {l}
+              </text>
+            </g>
+          );
+        })}
       </svg>
-      <figcaption className="mt-1 flex gap-3 text-xs text-gray-600">
-        <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#e08e45]" />Burned</span>
-        <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#2e8b57]" />Eaten</span>
-        <span>This week so far</span>
+      <figcaption className="mt-1 flex gap-4 text-xs font-medium text-muted">
+        <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-burn" />Burned</span>
+        <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-accent" />Eaten</span>
+        <span className="ml-auto">This week so far</span>
       </figcaption>
     </figure>
   );

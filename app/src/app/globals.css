@@ -1,22 +1,96 @@
 @import "tailwindcss";
 
+/*
+  Fitness / bold theme (design/decision.md follow-up).
+  Every colour in the app comes from the named tokens below, so a mode (light/dark) or an accent
+  theme only has to change a few variables. The mode and accent are set on <html> as
+  data-mode="light|dark" and data-accent="volt|ocean|ember|pulse" (see components/ThemeProvider).
+*/
 :root {
-  /* The app is designed light-only. Without this, a phone in dark mode made the text near-white
-     on white boxes (found in usability test 1). */
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f2f4f7;
+  --card: #ffffff;
+  --card2: #eceff3;
+  --line: #d6dbe2;
+  --ink: #0e1116;
+  --muted: #566070;
+  --danger: #c4261d;
+  --danger-soft: #fde8e6;
+  --warn: #8a5a00;
+  --warn-soft: #fff3d1;
+  --accent-fg: var(--accent-fg-light);
+}
+
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --card: #171a20;
+  --card2: #22262e;
+  --line: #2f343d;
+  --ink: #f4f6f8;
+  --muted: #a1a9b6;
+  --danger: #ff7b72;
+  --danger-soft: #3a1a18;
+  --warn: #ffd166;
+  --warn-soft: #3a2f10;
+  --accent-fg: var(--accent-fg-dark);
+}
+
+/* Accent themes: one strong colour each. accent = fills and rings, accent-ink = text on a fill,
+   accent-fg = accent-coloured text (darker in light mode so it stays readable), burn = the
+   second colour used for calories burned. */
+:root, :root[data-accent="volt"] {
+  --accent: #c6f432; --accent-ink: #141c05; --accent-fg-light: #3f6212; --accent-fg-dark: #c6f432; --burn: #ff8a3d;
+}
+:root[data-accent="ocean"] {
+  --accent: #2f7bff; --accent-ink: #ffffff; --accent-fg-light: #1d5fd6; --accent-fg-dark: #6aa5ff; --burn: #f5a524;
+}
+:root[data-accent="ember"] {
+  --accent: #ff6a3d; --accent-ink: #1c0900; --accent-fg-light: #c2410c; --accent-fg-dark: #ff8a63; --burn: #38bdf8;
+}
+:root[data-accent="pulse"] {
+  --accent: #e8369a; --accent-ink: #ffffff; --accent-fg-light: #be1d78; --accent-fg-dark: #ff6cb9; --burn: #fbbf24;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card2: var(--card2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: color-mix(in srgb, var(--accent) 16%, var(--card));
+  --color-burn: var(--burn);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+:focus-visible {
+  outline: 3px solid var(--accent-fg);
+  outline-offset: 2px;
+}
+
+/* Shared building blocks, so every screen gets the same look from one place. */
+@utility card { @apply rounded-3xl bg-card p-4; }
+@utility field { @apply mt-1 w-full rounded-2xl border border-line bg-card2 px-4 py-3 text-base text-ink placeholder:text-muted; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center rounded-full px-5 text-base font-bold disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-accent text-accent-ink; }
+@utility btn-secondary { @apply btn bg-card2 text-ink; }
+@utility btn-danger { @apply btn bg-danger text-bg; }
+@utility page { @apply mx-auto w-full max-w-md px-4 pb-28 pt-2; }
+@utility h1 { @apply text-3xl font-extrabold tracking-tight; }
+@utility alert { @apply rounded-2xl bg-danger-soft p-3 text-sm font-medium text-danger; }
+@utility label { @apply block text-sm font-semibold; }
