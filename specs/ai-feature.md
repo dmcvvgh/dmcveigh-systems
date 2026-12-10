@@ -32,4 +32,4 @@ Spec: The spec is to make a more automatic way to track macros. What goes in is 
     quota resets to get an average over all rows.
 - Cost per call: $0.00147 at the standard price ($0.00074 at the introductory price)
 - Cost per month at 20 calls a day (600 calls): $0.88 at the standard price ($0.44 at the introductory price)
-- Is it worth it for my user? _..._
+- Is it worth it for my user? I would say yes, this feature adds a lot to the usability of the app
