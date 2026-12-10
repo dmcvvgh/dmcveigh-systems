@@ -53,7 +53,11 @@ const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema })
   });
   return {
     text: res.text,
-    usage: { inputTokens: res.usageMetadata?.promptTokenCount ?? 0, outputTokens: res.usageMetadata?.candidatesTokenCount ?? 0 },
+    usage: {
+      inputTokens: res.usageMetadata?.promptTokenCount ?? 0,
+      // Thinking tokens are billed as output, so count them with the visible answer.
+      outputTokens: (res.usageMetadata?.candidatesTokenCount ?? 0) + (res.usageMetadata?.thoughtsTokenCount ?? 0),
+    },
   };
 };
 
