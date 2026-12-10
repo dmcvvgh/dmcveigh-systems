@@ -1,0 +1,93 @@
+// "Describe a meal": turn the user's words into foods and macros with Gemini (specs/ai-feature.md).
+// Server-only: it needs the API key. The route (/api/estimate-meal) and the eval script
+// (npm run eval) both call estimateMealFromText, so the eval tests exactly what the app runs.
+import { GoogleGenAI } from "@google/genai";
+import { z } from "zod";
+import { MEAL_ESTIMATE_PROMPT, mealUserMessage } from "../../prompts/meal-estimate";
+
+export const MAX_MEAL_TEXT = 500;
+export const DEFAULT_MODEL = "gemini-3.8-flash";
+const TIMEOUT_MS = 15000;
+
+// The shape Gemini must reply with. Zod checks every reply against it before the app uses it.
+const grams = z.number().min(0).max(5000);
+export const MealItemSchema = z.object({
+  name: z.string().min(1).max(100),
+  quantity: z.string().max(60),
+  calories: z.number().min(0).max(10000),
+  protein: grams,
+  fats: grams,
+  carbs: grams,
+  estimated: z.boolean(), // true = guessed from a typical recipe, not typed by the user
+});
+export const MealEstimateSchema = z.object({
+  kind: z.enum(["meal", "not_food"]),
+  confidence: z.enum(["high", "low"]), // used by the app to decide on the "check the ingredients" pop-up; not shown as a number
+  items: z.array(MealItemSchema).max(30),
+});
+export type MealItem = z.infer<typeof MealItemSchema>;
+
+// The same schema, in the JSON Schema format Gemini understands.
+const RESPONSE_JSON_SCHEMA = z.toJSONSchema(MealEstimateSchema);
+
+export type TextEstimateError = "no-key" | "bad-input" | "api-failed" | "bad-reply";
+export type TextEstimateResult =
+  | { kind: "meal"; confidence: "high" | "low"; items: MealItem[] }
+  | { kind: "not-food" }
+  | { kind: "error"; code: TextEstimateError };
+
+export interface Usage { inputTokens: number; outputTokens: number }
+
+/** One call to the model: returns its raw text reply and token counts. Swappable in tests. */
+export type Generate = (args: { apiKey: string; model: string; system: string; user: string; schema: unknown }) =>
+  Promise<{ text: string | undefined; usage?: Usage }>;
+
+const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema }) => {
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: TIMEOUT_MS } });
+  const res = await ai.models.generateContent({
+    model,
+    contents: user,
+    config: { systemInstruction: system, responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0 },
+  });
+  return {
+    text: res.text,
+    usage: { inputTokens: res.usageMetadata?.promptTokenCount ?? 0, outputTokens: res.usageMetadata?.candidatesTokenCount ?? 0 },
+  };
+};
+
+/** Checks a raw reply. Anything that is not valid JSON in the right shape is a "bad-reply". */
+export function parseMealReply(text: string | undefined): TextEstimateResult {
+  let data: unknown;
+  try {
+    data = JSON.parse(text ?? "");
+  } catch {
+    return { kind: "error", code: "bad-reply" };
+  }
+  const parsed = MealEstimateSchema.safeParse(data);
+  if (!parsed.success) return { kind: "error", code: "bad-reply" };
+  const { kind, confidence, items } = parsed.data;
+  if (kind === "not_food") return { kind: "not-food" };
+  if (items.length === 0) return { kind: "error", code: "bad-reply" }; // a "meal" with no food in it
+  // Never trust the model's own label alone: any estimated item means low confidence.
+  return { kind: "meal", confidence: items.some((i) => i.estimated) ? "low" : confidence, items };
+}
+
+export async function estimateMealFromText(
+  rawText: string,
+  options: { apiKey?: string; model?: string; generate?: Generate } = {},
+): Promise<{ result: TextEstimateResult; usage?: Usage }> {
+  const text = rawText.trim();
+  if (text.length === 0 || text.length > MAX_MEAL_TEXT) return { result: { kind: "error", code: "bad-input" } };
+  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
+  if (!apiKey) return { result: { kind: "error", code: "no-key" } };
+  const model = options.model ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
+  const generate = options.generate ?? geminiGenerate;
+
+  let reply: Awaited<ReturnType<Generate>>;
+  try {
+    reply = await generate({ apiKey, model, system: MEAL_ESTIMATE_PROMPT, user: mealUserMessage(text), schema: RESPONSE_JSON_SCHEMA });
+  } catch {
+    return { result: { kind: "error", code: "api-failed" } }; // network error, timeout, bad key, quota, Gemini down
+  }
+  return { result: parseMealReply(reply.text), usage: reply.usage };
+}

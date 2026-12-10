@@ -105,6 +105,7 @@ export default function Today() {
       <div className="mt-4 flex gap-2">
         <Link href="/add-meal" className={`${button} bg-green-100 text-gray-900`}>By hand</Link>
         <Link href="/add-photo" className={`${button} bg-green-700 text-white`}>+ Photo</Link>
+        <Link href="/describe-meal" className={`${button} bg-green-100 text-gray-900`}>Describe</Link>
       </div>
       <Link href="/log-workout" className={`${button} mt-2 w-full bg-orange-100 text-gray-900`}>Log a workout</Link>
       <p className="mt-4 text-center text-sm">
