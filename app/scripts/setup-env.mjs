@@ -16,7 +16,10 @@ const fields = [
     name: "NEXT_PUBLIC_SUPABASE_URL",
     help: "Supabase Project URL (Supabase dashboard > Project Settings > API)",
     hidden: false,
-    check: (v) => v.startsWith("https://") || "should start with https://",
+    // Only the project address: Supabase adds /auth/v1 and /rest/v1 itself.
+    check: (v) =>
+      /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(v) ||
+      "should look like https://yourproject.supabase.co with nothing after .supabase.co (no /rest/v1, no slash)",
   },
   {
     name: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
