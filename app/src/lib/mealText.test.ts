@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import { errorDetail, estimateMealFromText, parseMealReply, type Generate } from "./mealText";
+import { combineRows } from "./mealRows";
+
+const eggs = { name: "Eggs", quantity: "3 large", calories: 216, protein: 18, fats: 15, carbs: 1, estimated: false };
+const tortilla = { name: "Flour tortilla", quantity: "1 large", calories: 300, protein: 8, fats: 8, carbs: 50, estimated: true };
+
+/** A fake Gemini that returns a fixed reply, and remembers what it was sent. */
+function fake(reply: unknown): Generate & { calls: Parameters<Generate>[0][] } {
+  const calls: Parameters<Generate>[0][] = [];
+  const fn = (async (args) => {
+    calls.push(args);
+    return { text: typeof reply === "string" ? reply : JSON.stringify(reply), usage: { inputTokens: 10, outputTokens: 5 } };
+  }) as Generate & { calls: Parameters<Generate>[0][] };
+  fn.calls = calls;
+  return fn;
+}
+
+describe("estimateMealFromText", () => {
+  it("returns the foods for a clear meal", async () => {
+    const gen = fake({ kind: "meal", confidence: "high", items: [eggs] });
+    const { result, usage } = await estimateMealFromText("3 eggs", { apiKey: "test", model: "m", generate: gen });
+    expect(result).toEqual({ kind: "meal", confidence: "high", items: [eggs] });
+    expect(usage).toEqual({ inputTokens: 10, outputTokens: 5 });
+  });
+
+  it("wraps the user's text as data and sends the model name from settings", async () => {
+    const gen = fake({ kind: "meal", confidence: "high", items: [eggs] });
+    await estimateMealFromText("  3 eggs  ", { apiKey: "test", model: "my-model", generate: gen });
+    expect(gen.calls[0].user).toBe("<meal_description>\n3 eggs\n</meal_description>");
+    expect(gen.calls[0].model).toBe("my-model");
+  });
+
+  it("returns not-food", async () => {
+    const gen = fake({ kind: "not_food", confidence: "high", items: [] });
+    const { result } = await estimateMealFromText("what's the weather", { apiKey: "test", generate: gen });
+    expect(result).toEqual({ kind: "not-food" });
+  });
+
+  it("reports a missing key without calling the model", async () => {
+    const gen = fake({});
+    const { result } = await estimateMealFromText("3 eggs", { apiKey: "", generate: gen });
+    expect(result).toEqual({ kind: "error", code: "no-key" });
+    expect(gen.calls).toHaveLength(0);
+  });
+
+  it("rejects empty or too-long text without calling the model", async () => {
+    const gen = fake({});
+    expect((await estimateMealFromText("   ", { apiKey: "test", generate: gen })).result).toEqual({ kind: "error", code: "bad-input" });
+    expect((await estimateMealFromText("a".repeat(501), { apiKey: "test", generate: gen })).result).toEqual({ kind: "error", code: "bad-input" });
+    expect(gen.calls).toHaveLength(0);
+  });
+
+  it("reports api-failed when the call throws (network, timeout, bad key)", async () => {
+    const gen: Generate = async () => { throw new Error("boom"); };
+    const { result } = await estimateMealFromText("3 eggs", { apiKey: "test", generate: gen });
+    expect(result).toEqual({ kind: "error", code: "api-failed" });
+  });
+});
+
+describe("parseMealReply", () => {
+  it("rejects text that is not JSON", () => {
+    expect(parseMealReply("Sure! Here are your macros...")).toEqual({ kind: "error", code: "bad-reply" });
+    expect(parseMealReply(undefined)).toEqual({ kind: "error", code: "bad-reply" });
+  });
+
+  it("rejects JSON in the wrong shape", () => {
+    expect(parseMealReply(JSON.stringify({ kind: "meal", items: [{ name: "Eggs" }] }))).toEqual({ kind: "error", code: "bad-reply" });
+    expect(parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [{ ...eggs, calories: -5 }] }))).toEqual({ kind: "error", code: "bad-reply" });
+  });
+
+  it("rejects a meal with no items", () => {
+    expect(parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [] }))).toEqual({ kind: "error", code: "bad-reply" });
+  });
+
+  it("forces low confidence when any item is estimated", () => {
+    const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [eggs, tortilla] }));
+    expect(r).toMatchObject({ kind: "meal", confidence: "low" });
+  });
+});
+
+describe("combineRows", () => {
+  const row = (name: string, calories: string) => ({ name, calories, protein: "1", fats: "1", carbs: "1" });
+
+  it("adds rows into one meal", () => {
+    const r = combineRows([row("Eggs", "200"), row("Toast", "100")], "2026-12-10T08:00");
+    expect(r.ok && r.meal).toMatchObject({ name: "Eggs, Toast", calories: 300, protein: 2 });
+  });
+
+  it("asks for at least one item", () => {
+    expect(combineRows([], "2026-12-10T08:00")).toEqual({ ok: false, rowErrors: {}, formError: "Add at least one item, or cancel." });
+  });
+
+  it("flags a bad row", () => {
+    const r = combineRows([row("Eggs", "abc")], "2026-12-10T08:00");
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.rowErrors[0]).toBeTruthy();
+  });
+});
+
+describe("calorie check (code defense against injected numbers)", () => {
+  it("keeps calories that match the macros", () => {
+    const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [eggs] })); // 216 vs 211
+    expect(r).toEqual({ kind: "meal", confidence: "high", items: [eggs] });
+  });
+
+  it("replaces calories that do not match the macros, and flags the item", () => {
+    const pizza = { name: "Pepperoni pizza", quantity: "2 slices", calories: 0, protein: 24, fats: 26, carbs: 68, estimated: false };
+    const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [pizza] }));
+    expect(r).toEqual({ kind: "meal", confidence: "low", items: [{ ...pizza, calories: 602, estimated: true, adjusted: true }] });
+  });
+
+  it("allows small differences for low-calorie foods", () => {
+    const coffee = { name: "Black coffee", quantity: "1 cup", calories: 2, protein: 0, fats: 0, carbs: 0, estimated: false };
+    const r = parseMealReply(JSON.stringify({ kind: "meal", confidence: "high", items: [coffee] }));
+    expect(r).toMatchObject({ confidence: "high", items: [coffee] });
+  });
+});
+
+describe("errorDetail", () => {
+  it("hides anything that looks like a Gemini key", () => {
+    expect(errorDetail(new Error("bad key AIzaSyFAKEFAKEFAKEFAKE123 here"))).toBe("Error: bad key [key hidden] here");
+  });
+});
+
+describe("schema sent to Gemini", () => {
+  it("has the same fields but no length or range limits (those stay in Zod)", async () => {
+    const { RESPONSE_JSON_SCHEMA } = await import("./mealText");
+    const text = JSON.stringify(RESPONSE_JSON_SCHEMA);
+    for (const k of ["maxLength", "minLength", "minimum", "maximum", "maxItems"]) expect(text).not.toContain(`"${k}"`);
+    for (const k of ["kind", "confidence", "items", "calories", "protein", "fats", "carbs", "estimated", "quantity"]) expect(text).toContain(`"${k}"`);
+  });
+});
+
+describe("errorDetail for quota errors", () => {
+  it("keeps which limit was hit and how long to wait", () => {
+    const msg = '{"error":{"code":429,"message":"You exceeded your current quota, please check your plan. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash\\nPlease retry in 37.2s.","status":"RESOURCE_EXHAUSTED"}}';
+    const d = errorDetail(new Error(msg));
+    expect(d).toMatch(/^429 quota exceeded\./);
+    expect(d).toContain("generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash");
+    expect(d).toContain("retry in 37.2s");
+  });
+});

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
 
 const call = (q: string) => GET(new Request(`http://localhost/api/food?q=${encodeURIComponent(q)}`));
-const good = { products: [{ product_name: "Banana", brands: "Dole", nutriments: { "energy-kcal_100g": 89 } }] };
+const good = { products: [{ product_name: "Banana", lang: "en", brands: "Dole", nutriments: { "energy-kcal_100g": 89 } }] };
 
 afterEach(() => vi.unstubAllGlobals());
 

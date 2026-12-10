@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { estimateMeal } from "@/lib/estimate";
 import { downscaleToDataUrl } from "@/lib/image";
-import { dayKey, nowForInput, validateMeal } from "@/lib/meals";
+import { dayKey, nowForInput } from "@/lib/meals";
+import { combineRows, type Row } from "@/lib/mealRows";
+import MealReview from "@/components/MealReview";
 import { checkPhotoFile } from "@/lib/photo";
 import { addMeal } from "@/lib/useMeals";
 import { addProgressPhoto } from "@/lib/useProgressPhotos";
 
-interface Row { name: string; calories: string; protein: string; fats: string; carbs: string }
 type Stage =
   | { name: "choose" }
   | { name: "reading" }
@@ -19,7 +20,6 @@ type Stage =
   | { name: "not-food" }
   | { name: "failed" };
 
-const field = "w-full rounded-lg border border-gray-300 px-2 py-2 text-base";
 const primary = "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-green-700 px-4 font-semibold text-white";
 const secondary = "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gray-200 px-4 font-semibold text-gray-900";
 
@@ -78,29 +78,15 @@ export default function PhotoFlow() {
   }
 
   const timeValue = eatenAt ?? defaultTime;
-  const edit = (i: number, key: keyof Row, value: string) =>
-    setRows((r) => r.map((row, idx) => (idx === i ? { ...row, [key]: value } : row)));
-
   async function confirm() {
-    if (rows.length === 0) {
-      setFormError("Add at least one item, or cancel.");
+    const r = combineRows(rows, timeValue);
+    if (!r.ok) {
+      setRowErrors(r.rowErrors);
+      setFormError(r.formError);
       return;
     }
-    const errs: Record<number, string> = {};
-    let calories = 0, protein = 0, fats = 0, carbs = 0;
-    let iso = "";
-    rows.forEach((row, i) => {
-      const r = validateMeal({ ...row, eatenAt: timeValue });
-      if (!r.ok) errs[i] = r.errors.calories ?? r.errors.protein ?? r.errors.fats ?? r.errors.carbs ?? r.errors.eatenAt;
-      else {
-        calories += r.meal.calories; protein += r.meal.protein; fats += r.meal.fats; carbs += r.meal.carbs;
-        iso = r.meal.eatenAt;
-      }
-    });
-    setRowErrors(errs);
-    if (Object.keys(errs).length > 0) { setFormError(null); return; }
-    const name = rows.map((r) => r.name.trim()).filter(Boolean).join(", ") || "Meal";
-    if (await addMeal({ name, calories, protein, fats, carbs, eatenAt: iso, source: "photo" })) router.push("/"); // S1-AC4
+    setRowErrors({});
+    if (await addMeal({ ...r.meal, source: "photo" })) router.push("/"); // S1-AC4
     else setFormError("Could not save. Check your connection and try again.");
   }
 
@@ -147,31 +133,15 @@ export default function PhotoFlow() {
           {stage.isSample && (
             <p className="rounded-lg bg-yellow-50 p-2 text-sm text-yellow-900">Sample estimate, not real recognition yet. Please check and fix it.</p>
           )}
-          {rows.map((row, i) => (
-            <div key={i} className="space-y-1 rounded-xl border p-2">
-              <input className={field} aria-label={`Food ${i + 1} name`} value={row.name} onChange={(e) => edit(i, "name", e.target.value)} />
-              <div className="grid grid-cols-4 gap-1">
-                {(["calories", "protein", "fats", "carbs"] as const).map((k) => (
-                  <label key={k} className="text-xs text-gray-600">
-                    {k === "calories" ? "kcal" : `${k} g`}
-                    <input className={field} inputMode="decimal" aria-label={`Food ${i + 1} ${k}`} value={row[k]} onChange={(e) => edit(i, k, e.target.value)} />
-                  </label>
-                ))}
-              </div>
-              {rowErrors[i] && <p role="alert" className="text-sm text-red-700">{rowErrors[i]}</p>}
-              <button type="button" className="text-sm text-red-700 underline" onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))}>Remove</button>
-            </div>
-          ))}
-          <button type="button" className="text-sm text-green-800 underline" onClick={() => setRows((r) => [...r, { name: "", calories: "", protein: "", fats: "", carbs: "" }])}>+ Add an item</button>
-          <label className="block text-sm font-medium">
-            When did you eat it?
-            <input className={`${field} mt-1`} type="datetime-local" value={timeValue} onChange={(e) => setEatenAt(e.target.value)} />
-          </label>
-          {formError && <p role="alert" className="text-sm text-red-700">{formError}</p>}
-          <div className="flex gap-2">
-            <Link href="/" className={secondary}>Cancel</Link>
-            <button type="button" className={primary} onClick={confirm}>Confirm meal</button>
-          </div>
+          <MealReview
+            rows={rows}
+            onRowsChange={setRows}
+            rowErrors={rowErrors}
+            timeValue={timeValue}
+            onTimeChange={setEatenAt}
+            formError={formError}
+            onConfirm={confirm}
+          />
         </section>
       )}
 

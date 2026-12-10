@@ -4,6 +4,7 @@ import { parseFoodSearch, UnexpectedResponseError, type FoodErrorCode } from "@/
 
 const API_URL = process.env.FOOD_API_URL ?? "https://world.openfoodfacts.org/cgi/search.pl";
 const TIMEOUT_MS = 5000;
+const SHOWN = 6; // results shown to the user
 
 function fail(code: FoodErrorCode, status: number) {
   return Response.json({ error: code }, { status });
@@ -19,8 +20,9 @@ export async function GET(request: Request) {
     search_simple: "1",
     action: "process",
     json: "1",
-    page_size: "6",
-    fields: "product_name,brands,nutriments",
+    page_size: "24", // fetch extra: products without an English name are dropped, then we show 6
+    lc: "en", // ask for English
+    fields: "product_name,product_name_en,lang,brands,nutriments",
   }).toString();
 
   let res: Response;
@@ -37,7 +39,7 @@ export async function GET(request: Request) {
   if (!res.ok) return fail("unavailable", 502);
 
   try {
-    return Response.json({ results: parseFoodSearch(await res.json()) });
+    return Response.json({ results: parseFoodSearch(await res.json()).slice(0, SHOWN) });
   } catch (e) {
     if (e instanceof UnexpectedResponseError || e instanceof SyntaxError) return fail("unexpected", 502);
     return fail("unexpected", 502);

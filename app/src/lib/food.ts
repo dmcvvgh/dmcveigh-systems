@@ -30,7 +30,8 @@ function num(v: unknown): number {
 /**
  * Picks the fields we need from an Open Food Facts search answer.
  * Throws UnexpectedResponseError if the answer is not the shape we expect.
- * Products with no name or no calories are skipped.
+ * Products with no English name or no calories are skipped. The English name is product_name_en;
+ * if that is missing, product_name is used only when the product's main language (lang) is English.
  */
 export function parseFoodSearch(json: unknown): FoodResult[] {
   if (!json || typeof json !== "object" || !Array.isArray((json as { products?: unknown }).products)) {
@@ -39,8 +40,8 @@ export function parseFoodSearch(json: unknown): FoodResult[] {
   const out: FoodResult[] = [];
   for (const p of (json as { products: unknown[] }).products) {
     if (!p || typeof p !== "object") continue;
-    const product = p as { product_name?: unknown; brands?: unknown; nutriments?: Record<string, unknown> };
-    const name = typeof product.product_name === "string" ? product.product_name.trim() : "";
+    const product = p as { product_name?: unknown; product_name_en?: unknown; lang?: unknown; brands?: unknown; nutriments?: Record<string, unknown> };
+    const name = englishName(product);
     const n = product.nutriments;
     if (!name || !n || typeof n !== "object") continue;
     const kcal = Number(n["energy-kcal_100g"]);
@@ -55,6 +56,14 @@ export function parseFoodSearch(json: unknown): FoodResult[] {
     });
   }
   return out;
+}
+
+/** The product's English name, or "" if it has none. */
+function englishName(p: { product_name?: unknown; product_name_en?: unknown; lang?: unknown }): string {
+  const en = typeof p.product_name_en === "string" ? p.product_name_en.trim() : "";
+  if (en) return en;
+  const main = typeof p.product_name === "string" ? p.product_name.trim() : "";
+  return p.lang === "en" ? main : "";
 }
 
 /** The numbers for `grams` of a food, ready to fill the meal form (calories whole, grams to 1 decimal). */

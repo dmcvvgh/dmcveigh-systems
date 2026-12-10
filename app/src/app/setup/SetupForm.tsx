@@ -94,6 +94,11 @@ function Form({ saved }: { saved: Profile | null }) {
   return (
     <div className="mx-auto max-w-sm p-4">
       <h1 className="text-xl font-semibold">{saved ? "Update your plan" : "Set up your plan"}</h1>
+      <p className="mt-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-700">
+        <strong>Privacy:</strong> When you use &ldquo;Describe a meal&rdquo;, the text you type is sent to Google Gemini to estimate
+        its calories and macros. Your plan, meals, and workouts are stored in your private account in Supabase,
+        visible only to you.
+      </p>
 
       {step === "biometrics" && (
         <section className="mt-4 space-y-4" aria-label="About you">
