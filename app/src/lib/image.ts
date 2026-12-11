@@ -12,8 +12,8 @@ export async function downscaleToDataUrl(file: File, maxSide = 640, quality = 0.
   return canvas.toDataURL("image/jpeg", quality);
 }
 
-/** Shrinks a photo to a JPEG file for upload (max 1024 px on the long side). Browser only. */
-export async function downscaleToBlob(file: File, maxSide = 1024, quality = 0.8): Promise<Blob> {
+/** Shrinks a photo to a JPEG file for upload (max 768 px on the long side). Browser only. */
+export async function downscaleToBlob(file: File, maxSide = 768, quality = 0.8): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

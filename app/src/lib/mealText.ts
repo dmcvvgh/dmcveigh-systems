@@ -1,7 +1,7 @@
 // "Describe a meal": turn the user's words into foods and macros with Gemini (specs/ai-feature.md).
 // Server-only: it needs the API key. The route (/api/estimate-meal) and the eval script
 // (npm run eval) both call estimateMealFromText, so the eval tests exactly what the app runs.
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { MEAL_ESTIMATE_PROMPT, mealUserMessage } from "../../prompts/meal-estimate";
 import { MEAL_PHOTO_PROMPT, PHOTO_USER_MESSAGE } from "../../prompts/meal-photo";
@@ -67,7 +67,10 @@ const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema, i
     contents: image
       ? [{ role: "user", parts: [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }, { text: user }] }]
       : user,
-    config: { systemInstruction: system, responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0 },
+    config: { systemInstruction: system, responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0,
+      // Photos: the model only has to name what it sees, so skip the long "thinking" phase that was timing out (504).
+      ...(image ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
+    },
   });
   return {
     text: res.text,
