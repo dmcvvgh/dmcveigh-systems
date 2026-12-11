@@ -67,6 +67,18 @@ export async function addMealDb(meal: Omit<Meal, "id">): Promise<void> {
   if (error) throw error;
 }
 
+export async function updateMealDb(id: string, meal: Omit<Meal, "id" | "source">): Promise<void> {
+  const { name, calories, protein_g, fats_g, carbs_g, eaten_at } = mealToRow({ ...meal, source: "hand" });
+  // "source" is left out on purpose, so a photo meal stays a photo meal.
+  const { error } = await supabase().from("meal").update({ name, calories, protein_g, fats_g, carbs_g, eaten_at }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteMealDb(id: string): Promise<void> {
+  const { error } = await supabase().from("meal").delete().eq("id", id);
+  if (error) throw error;
+}
+
 export async function loadWorkouts(): Promise<Workout[]> {
   const { data, error } = await supabase().from("workout").select("*").order("performed_on", { ascending: false });
   if (error) throw error;

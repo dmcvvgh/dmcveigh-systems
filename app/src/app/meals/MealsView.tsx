@@ -5,6 +5,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { assign, clearSlot, DAY_LETTERS, DAY_LONG, DAY_SHORT, dayCalories, mealsForDay, toggleCheat } from "@/lib/mealPlan";
 import { RECIPES, SLOTS, type Recipe, type Slot } from "@/lib/recipes";
+import MealLog from "./MealLog";
 import { updatePlan, useMealPlan } from "@/lib/useMealPlan";
 
 const todayIndex = () => new Date().getDay();
@@ -12,7 +13,7 @@ const todayIndex = () => new Date().getDay();
 export default function MealsView() {
   const { loaded, plan } = useMealPlan();
   const today = useSyncExternalStore(() => () => {}, todayIndex, () => 0);
-  const [tab, setTab] = useState<"plan" | "recipes">("plan");
+  const [tab, setTab] = useState<"plan" | "log" | "recipes">("plan");
   const [picked, setPicked] = useState<number | null>(null); // null = today
   const [choosing, setChoosing] = useState<Slot | null>(null);
   const [prepOnly, setPrepOnly] = useState(false);
@@ -26,8 +27,8 @@ export default function MealsView() {
     <main className="page space-y-4">
       <h1 className="h1 rise">Meals</h1>
 
-      <div role="tablist" aria-label="Meals" className="grid grid-cols-2 gap-1 rounded-full bg-card p-1">
-        {([["plan", "Meal plan"], ["recipes", "Recipes"]] as const).map(([id, label]) => (
+      <div role="tablist" aria-label="Meals" className="grid grid-cols-3 gap-1 rounded-full bg-card p-1">
+        {([["plan", "Plan"], ["log", "Log"], ["recipes", "Recipes"]] as const).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`min-h-11 rounded-full text-sm font-bold ${tab === id ? "bg-accent text-accent-ink" : "text-muted"}`}>{label}</button>
         ))}
@@ -102,6 +103,8 @@ export default function MealsView() {
           </section>
         </>
       )}
+
+      {tab === "log" && <MealLog />}
 
       {tab === "recipes" && (
         <section className="space-y-3" aria-label="Recipes">
