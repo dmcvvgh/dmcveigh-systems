@@ -1,0 +1,26 @@
+// Server route for "Add a meal from a photo". The browser posts a (shrunk) photo here as form data;
+// only this server code holds GEMINI_API_KEY. The photo is passed to Gemini once and never saved.
+import { estimateMealFromPhoto, type TextEstimateError } from "@/lib/mealText";
+
+const STATUS: Record<TextEstimateError, number> = {
+  "bad-input": 400, // missing, wrong type, or too big
+  "no-key": 503,
+  "api-failed": 502,
+  "bad-reply": 502,
+};
+
+export async function POST(request: Request) {
+  let file: FormDataEntryValue | null = null;
+  try {
+    file = (await request.formData()).get("photo");
+  } catch {
+    file = null;
+  }
+  if (!file || typeof file === "string") return Response.json({ kind: "error", code: "bad-input" }, { status: 400 });
+
+  const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+  const { result, detail } = await estimateMealFromPhoto({ mimeType: file.type, base64 });
+  if (detail) console.error(`[estimate-photo] Gemini call failed: ${detail}`);
+  if (result.kind === "error") return Response.json(result, { status: STATUS[result.code] });
+  return Response.json(result);
+}

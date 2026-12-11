@@ -18,7 +18,16 @@ type Stage =
   | { name: "reading" }
   | { name: "review"; isSample: boolean }
   | { name: "not-food" }
-  | { name: "failed" };
+  | { name: "failed"; message: string };
+
+const FAILED_MESSAGES: Record<string, string> = {
+  "no-key": "Photo recognition is not set up yet (the server has no API key).",
+  "api-failed": "We couldn't reach the recognition service. It may be busy or your connection dropped.",
+  "bad-reply": "We got an answer we couldn't read.",
+  "bad-input": "That photo couldn't be used. Try a JPG or PNG under 10 MB.",
+  "bad-image": "That photo couldn't be opened.",
+};
+const DEFAULT_FAILED = "Could not read this photo.";
 
 const primary = "btn-primary flex-1";
 const secondary = "btn-secondary flex-1";
@@ -74,7 +83,7 @@ export default function PhotoFlow() {
       setRows(result.foods.map((f) => ({ name: f.name, calories: String(f.calories), protein: String(f.protein), fats: String(f.fats), carbs: String(f.carbs) })));
       setStage({ name: "review", isSample: result.isSample });
     } else if (result.kind === "not-food") setStage({ name: "not-food" });
-    else setStage({ name: "failed" });
+    else setStage({ name: "failed", message: FAILED_MESSAGES[result.code ?? ""] ?? DEFAULT_FAILED });
   }
 
   const timeValue = eatenAt ?? defaultTime;
@@ -107,7 +116,7 @@ export default function PhotoFlow() {
 
       {stage.name === "choose" && (
         <section className="space-y-3">
-          <p className="text-sm text-muted">Your meal photo is not saved. In this version the food estimate is a sample, not real recognition.</p>
+          <p className="text-sm text-muted">Your meal photo is not saved. We look at it once to guess what is on your plate, then you check the numbers.</p>
           {fileError && <p role="alert" className="alert">{fileError}</p>}
           <label className="grid h-48 cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-accent bg-accent-soft text-center">
             <span className="text-base font-semibold">Take or choose a photo<br /><small className="font-normal text-muted">JPG or PNG, under 10 MB</small></span>
@@ -130,9 +139,9 @@ export default function PhotoFlow() {
       {stage.name === "review" && (
         <section className="space-y-3">
           <h2 className="text-xl font-extrabold">Is this right?</h2>
-          {stage.isSample && (
-            <p className="rounded-2xl bg-warn-soft p-3 text-sm font-medium text-warn">Sample estimate, not real recognition yet. Please check and fix it.</p>
-          )}
+          <p className="rounded-2xl bg-warn-soft p-3 text-sm font-medium text-warn">
+            {stage.isSample ? "Sample estimate, not real recognition. Please check and fix it." : "Estimated from your photo. Portions are a guess, so please check and fix anything that looks off."}
+          </p>
           <MealReview
             rows={rows}
             onRowsChange={setRows}
@@ -158,7 +167,7 @@ export default function PhotoFlow() {
 
       {stage.name === "failed" && (
         <section className="space-y-3">
-          <p role="alert" className="text-base font-medium">Could not read this photo.</p>
+          <p role="alert" className="text-base font-medium">{stage.message}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={secondary} onClick={reset}>Try again</button>
             <Link href="/add-meal" className={primary}>Enter by hand</Link>

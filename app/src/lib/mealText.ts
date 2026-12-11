@@ -4,6 +4,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { MEAL_ESTIMATE_PROMPT, mealUserMessage } from "../../prompts/meal-estimate";
+import { MEAL_PHOTO_PROMPT, PHOTO_USER_MESSAGE } from "../../prompts/meal-photo";
 
 export const MAX_MEAL_TEXT = 500;
 export const DEFAULT_MODEL = "gemini-3.8-flash";
@@ -49,17 +50,22 @@ export type TextEstimateResult =
   | { kind: "not-food" }
   | { kind: "error"; code: TextEstimateError };
 
+/** A meal photo sent to the model: base64 text plus its type. It is used for one call and never stored. */
+export interface PhotoInput { mimeType: string; base64: string }
+
 export interface Usage { inputTokens: number; outputTokens: number }
 
 /** One call to the model: returns its raw text reply and token counts. Swappable in tests. */
-export type Generate = (args: { apiKey: string; model: string; system: string; user: string; schema: unknown }) =>
+export type Generate = (args: { apiKey: string; model: string; system: string; user: string; schema: unknown; image?: PhotoInput }) =>
   Promise<{ text: string | undefined; usage?: Usage }>;
 
-const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema }) => {
+const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema, image }) => {
   const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: TIMEOUT_MS } });
   const res = await ai.models.generateContent({
     model,
-    contents: user,
+    contents: image
+      ? [{ role: "user", parts: [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }, { text: user }] }]
+      : user,
     config: { systemInstruction: system, responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0 },
   });
   return {
@@ -143,4 +149,27 @@ export async function estimateMealFromText(
     return { result: { kind: "error", code: "api-failed" }, detail: errorDetail(e) };
   }
   return { result: parseMealReply(reply.text), usage: reply.usage };
+}
+
+export const MAX_PHOTO_BASE64 = 6_000_000; // about 4.5 MB of image; the browser shrinks photos far below this
+const PHOTO_TYPES = ["image/jpeg", "image/png"];
+
+/** Same as estimateMealFromText, but the model looks at a photo of the plate. The photo is not kept. */
+export async function estimateMealFromPhoto(
+  image: PhotoInput,
+  options: { apiKey?: string; model?: string; generate?: Generate } = {},
+): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string }> {
+  if (!PHOTO_TYPES.includes(image.mimeType) || image.base64.length === 0 || image.base64.length > MAX_PHOTO_BASE64) {
+    return { result: { kind: "error", code: "bad-input" } };
+  }
+  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
+  if (!apiKey) return { result: { kind: "error", code: "no-key" } };
+  const model = options.model ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
+  const generate = options.generate ?? geminiGenerate;
+  try {
+    const reply = await generate({ apiKey, model, system: MEAL_PHOTO_PROMPT, user: PHOTO_USER_MESSAGE, schema: RESPONSE_JSON_SCHEMA, image });
+    return { result: parseMealReply(reply.text), usage: reply.usage };
+  } catch (e) {
+    return { result: { kind: "error", code: "api-failed" }, detail: errorDetail(e) };
+  }
 }

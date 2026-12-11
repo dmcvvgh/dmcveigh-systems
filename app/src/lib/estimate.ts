@@ -1,5 +1,8 @@
 // Turns a meal photo into foods, calories, and macros (S1-AC1).
-// v1 uses a clearly labeled STAND-IN. Task 7 swaps in Gemini behind the same function.
+// estimateMeal() sends a shrunk copy of the photo to /api/estimate-photo (Gemini looks at it once; it is not saved).
+// standInEstimate() is the old fixed sample, kept for tests.
+
+import { downscaleToBlob } from "./image";
 
 export interface Food {
   name: string;
@@ -12,7 +15,7 @@ export interface Food {
 export type EstimateResult =
   | { kind: "meal"; foods: Food[]; isSample: boolean } // the system found food
   | { kind: "not-food" } // S1-AC3
-  | { kind: "error" }; // S1-AC7: could not read the photo
+  | { kind: "error"; code?: string }; // S1-AC7: could not read the photo
 
 const SAMPLE_MEAL: Food[] = [
   { name: "Grilled chicken breast", calories: 280, protein: 52, fats: 6, carbs: 0 },
@@ -32,10 +35,27 @@ export function standInEstimate(fileName: string): EstimateResult {
   return { kind: "meal", foods: SAMPLE_MEAL.map((f) => ({ ...f })), isSample: true };
 }
 
-/** The one function the screens call. Task 7 replaces its body with the real photo reader. */
+/** The one function the screens call: shrink the photo, ask the server, turn the reply into foods. */
 export async function estimateMeal(file: File): Promise<EstimateResult> {
-  await new Promise((resolve) => setTimeout(resolve, 600)); // so the "reading" state is visible
-  return standInEstimate(file.name);
+  let blob: Blob;
+  try {
+    blob = await downscaleToBlob(file);
+  } catch {
+    return { kind: "error", code: "bad-image" };
+  }
+  const form = new FormData();
+  form.append("photo", blob, "meal.jpg");
+  const res = await fetch("/api/estimate-photo", { method: "POST", body: form });
+  const data = await res.json().catch(() => null);
+  if (data?.kind === "meal" && Array.isArray(data.items)) {
+    const foods: Food[] = data.items.map((i: { name: string; quantity?: string; calories: number; protein: number; fats: number; carbs: number }) => ({
+      name: i.quantity ? `${i.name} (${i.quantity})` : i.name,
+      calories: i.calories, protein: i.protein, fats: i.fats, carbs: i.carbs,
+    }));
+    return { kind: "meal", foods, isSample: false };
+  }
+  if (data?.kind === "not-food") return { kind: "not-food" };
+  return { kind: "error", code: data?.code };
 }
 
 export interface FoodTotals {
