@@ -1,6 +1,7 @@
 "use client";
-// The round profile button: the first letter of your name (or email) on your chosen colour.
+// The round profile button: your character, or the first letter of your name (or email), on your chosen colour.
 import { inkFor } from "@/lib/prefs";
+import Sprite from "./Sprite";
 import { useTheme } from "./ThemeProvider";
 
 export default function Avatar({ email, size = 44 }: { email: string; size?: number }) {
@@ -9,10 +10,10 @@ export default function Avatar({ email, size = 44 }: { email: string; size?: num
   const own = prefs.avatar !== "accent";
   return (
     <span
-      className={`grid place-items-center rounded-full font-extrabold uppercase ${own ? "" : "bg-accent text-accent-ink"}`}
+      className={`grid place-items-center overflow-hidden rounded-full font-extrabold uppercase ${own ? "" : "bg-accent text-accent-ink"}`}
       style={{ width: size, height: size, fontSize: size * 0.4, ...(own ? { background: prefs.avatar, color: inkFor(prefs.avatar) } : {}) }}
     >
-      {letter}
+      {prefs.sprite ? <Sprite s={prefs.sprite} size={size} /> : letter}
     </span>
   );
 }
