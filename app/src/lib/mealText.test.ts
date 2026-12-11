@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorDetail, estimateMealFromText, parseMealReply, type Generate } from "./mealText";
+import { errorDetail, estimateMealFromPhoto, estimateMealFromText, parseMealReply, type Generate } from "./mealText";
 import { combineRows } from "./mealRows";
 
 const eggs = { name: "Eggs", quantity: "3 large", calories: 216, protein: 18, fats: 15, carbs: 1, estimated: false };
@@ -139,5 +139,40 @@ describe("errorDetail for quota errors", () => {
     expect(d).toMatch(/^429 quota exceeded\./);
     expect(d).toContain("generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash");
     expect(d).toContain("retry in 37.2s");
+  });
+});
+
+describe("estimateMealFromPhoto", () => {
+  const photo = { mimeType: "image/jpeg", base64: "AAAA" };
+
+  it("sends the photo to the model and returns the foods", async () => {
+    const gen = fake({ kind: "meal", confidence: "low", items: [{ ...eggs, estimated: true }] });
+    const { result } = await estimateMealFromPhoto(photo, { apiKey: "test", model: "m", generate: gen });
+    expect(result.kind).toBe("meal");
+    expect(gen.calls[0].image).toEqual(photo);
+  });
+
+  it("returns not-food when the photo has no food", async () => {
+    const gen = fake({ kind: "not_food", confidence: "high", items: [] });
+    const { result } = await estimateMealFromPhoto(photo, { apiKey: "test", generate: gen });
+    expect(result).toEqual({ kind: "not-food" });
+  });
+
+  it("rejects a wrong file type or an empty photo without calling the model", async () => {
+    const gen = fake({});
+    for (const bad of [{ mimeType: "image/gif", base64: "AAAA" }, { mimeType: "image/png", base64: "" }]) {
+      const { result } = await estimateMealFromPhoto(bad, { apiKey: "test", generate: gen });
+      expect(result).toEqual({ kind: "error", code: "bad-input" });
+    }
+    expect(gen.calls).toHaveLength(0);
+  });
+
+  it("reports no-key and api-failed", async () => {
+    const saved = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+    expect((await estimateMealFromPhoto(photo)).result).toEqual({ kind: "error", code: "no-key" });
+    if (saved) process.env.GEMINI_API_KEY = saved;
+    const boom: Generate = async () => { throw new Error("down"); };
+    expect((await estimateMealFromPhoto(photo, { apiKey: "k", generate: boom })).result).toEqual({ kind: "error", code: "api-failed" });
   });
 });
