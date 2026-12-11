@@ -40,7 +40,7 @@ export default function Today() {
     return (
       <main className="page">
         <h1><Wordmark animated className="h-12 w-auto" /></h1>
-        <p className="mt-1 text-sm font-semibold uppercase tracking-[0.2em] text-accent-fg">Macro Motion</p>
+        <p className="wm-tag mt-1 text-sm font-semibold uppercase tracking-[0.35em] text-accent-fg">Motion</p>
         <p className="mt-2 text-base text-muted">Set your goal to get a weekly calorie budget.</p>
         <Link href="/setup" className="btn-primary mt-6 w-full">Set up my plan</Link>
       </main>

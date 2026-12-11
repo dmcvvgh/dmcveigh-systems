@@ -60,7 +60,7 @@ function SignIn() {
   return (
     <main className="page pt-12">
       <h1 className="rise"><Wordmark animated className="h-10 w-auto" /></h1>
-      <p className="rise mt-1 text-sm font-semibold uppercase tracking-[0.2em] text-accent-fg" style={{ "--i": 3 } as React.CSSProperties}>Macro Motion</p>
+      <p className="wm-tag mt-1 text-sm font-semibold uppercase tracking-[0.35em] text-accent-fg">Motion</p>
       <p className="mt-4 text-base text-muted">Sign in to see your own meals and workouts.</p>
       {message && <div role="alert" className="alert mt-3">{message}</div>}
       <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); go("in"); }}>
