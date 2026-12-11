@@ -68,8 +68,8 @@ const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema, i
       ? [{ role: "user", parts: [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }, { text: user }] }]
       : user,
     config: { systemInstruction: system, responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0,
-      // Photos: the model only has to name what it sees, so skip the long "thinking" phase that was timing out (504).
-      ...(image ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
+      // Photos: the model only has to name what it sees, so use low thinking (Gemini 3.8 Flash does not accept "minimal") so it stops timing out (504).
+      ...(image ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
     },
   });
   return {
