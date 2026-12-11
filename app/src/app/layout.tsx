@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: { default: "Macro", template: "%s · Macro" },
   applicationName: "Macro",
   appleWebApp: { capable: true, title: "Macro", statusBarStyle: "black-translucent" },
-  description: "Log meals and workouts and stay on your weekly calorie budget.",
+  description: "Macro Motion. Log meals and workouts and stay on your weekly calorie budget.",
 };
 
 export const viewport: Viewport = {

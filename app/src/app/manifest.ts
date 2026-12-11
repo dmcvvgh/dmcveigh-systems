@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Macro",
     short_name: "Macro",
-    description: "Log meals and workouts and stay on your weekly calorie budget.",
+    description: "Macro Motion. Log meals and workouts and stay on your weekly calorie budget.",
     start_url: "/",
     display: "standalone",
     background_color: "#0b0d10",
