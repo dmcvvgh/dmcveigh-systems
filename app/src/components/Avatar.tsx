@@ -1,0 +1,18 @@
+"use client";
+// The round profile button: the first letter of your name (or email) on your chosen colour.
+import { inkFor } from "@/lib/prefs";
+import { useTheme } from "./ThemeProvider";
+
+export default function Avatar({ email, size = 44 }: { email: string; size?: number }) {
+  const { prefs } = useTheme();
+  const letter = (prefs.name.trim() || email).charAt(0) || "?";
+  const own = prefs.avatar !== "accent";
+  return (
+    <span
+      className={`grid place-items-center rounded-full font-extrabold uppercase ${own ? "" : "bg-accent text-accent-ink"}`}
+      style={{ width: size, height: size, fontSize: size * 0.4, ...(own ? { background: prefs.avatar, color: inkFor(prefs.avatar) } : {}) }}
+    >
+      {letter}
+    </span>
+  );
+}

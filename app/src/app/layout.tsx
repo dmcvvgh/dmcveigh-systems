@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AuthGate from "@/components/AuthGate";
@@ -15,8 +15,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fitness and Calorie Tracker",
-  description: "Log meals and workouts and stay on your weekly calorie budget.",
+  title: { default: "Macro", template: "%s · Macro" },
+  applicationName: "Macro",
+  appleWebApp: { capable: true, title: "Macro", statusBarStyle: "black-translucent" },
+  description: "Macro Motion. Log meals and workouts and stay on your weekly calorie budget.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d10" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f4f7" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

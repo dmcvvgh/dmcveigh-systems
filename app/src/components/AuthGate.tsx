@@ -2,10 +2,12 @@
 // Shows the sign-in screen until someone is signed in, then the app. This only decides what the
 // screen shows; the real protection is row level security in the database.
 import type { Session } from "@supabase/supabase-js";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import AccountMenu from "./AccountMenu";
 import BottomNav from "./BottomNav";
+import { Wordmark } from "./Logo";
 
 const field = "field";
 const primary = "btn-primary";
@@ -26,7 +28,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       <header className="mx-auto flex w-full max-w-md items-center justify-between px-4 pb-1 pt-4">
-        <span className="text-lg font-extrabold tracking-tight">Fitness Tracker</span>
+        <Link href="/" aria-label="Macro, home"><Wordmark className="h-7 w-auto" /></Link>
         <AccountMenu email={session.user.email ?? ""} />
       </header>
       {children}
@@ -57,8 +59,9 @@ function SignIn() {
 
   return (
     <main className="page pt-12">
-      <h1 className="h1">Fitness and Calorie Tracker</h1>
-      <p className="mt-2 text-base text-muted">Sign in to see your own meals and workouts.</p>
+      <h1 className="rise"><Wordmark animated className="h-10 w-auto" /></h1>
+      <p className="wm-tag mt-1 text-sm font-semibold uppercase tracking-[0.35em] text-accent-fg">Motion</p>
+      <p className="mt-4 text-base text-muted">Sign in to see your own meals and workouts.</p>
       {message && <div role="alert" className="alert mt-3">{message}</div>}
       <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); go("in"); }}>
         <label className="label">
