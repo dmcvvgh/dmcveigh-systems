@@ -93,6 +93,23 @@ export function dayTotals(meals: Meal[], day: Date): Totals {
   );
 }
 
+/** Meals grouped by day, newest day first and newest meal first within a day, with each day's totals. */
+export function groupByDay(meals: Meal[]): { key: string; date: Date; meals: Meal[]; totals: Totals }[] {
+  const days = new Map<string, Meal[]>();
+  for (const m of [...meals].sort((a, b) => b.eatenAt.localeCompare(a.eatenAt))) {
+    const key = dayKey(new Date(m.eatenAt));
+    days.set(key, [...(days.get(key) ?? []), m]);
+  }
+  return [...days].map(([key, list]) => ({ key, date: new Date(list[0].eatenAt), meals: list, totals: dayTotals(list, new Date(list[0].eatenAt)) }));
+}
+
+/** A saved meal as text for the edit form's boxes (time in the user's own time zone). */
+export function mealToInput(m: Meal): MealInput {
+  const d = new Date(m.eatenAt);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return { name: m.name, calories: String(m.calories), protein: String(m.protein), fats: String(m.fats), carbs: String(m.carbs), eatenAt: d.toISOString().slice(0, 16) };
+}
+
 /** Reads saved meals from text. Anything damaged is skipped, never a crash. */
 export function parseMeals(raw: string | null): Meal[] {
   if (!raw) return [];
