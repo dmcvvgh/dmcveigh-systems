@@ -18,13 +18,14 @@ type Stage =
   | { name: "reading" }
   | { name: "review"; isSample: boolean }
   | { name: "not-food" }
-  | { name: "failed"; message: string };
+  | { name: "failed"; message: string; detail?: string };
 
 const FAILED_MESSAGES: Record<string, string> = {
   "no-key": "Photo recognition is not set up yet (the server has no API key).",
   "api-failed": "We couldn't reach the recognition service. It may be busy or your connection dropped.",
   "bad-reply": "We got an answer we couldn't read.",
   "bad-input": "That photo couldn't be used. Try a JPG or PNG under 10 MB.",
+  network: "We couldn't reach the server. Check your connection.",
   "bad-image": "That photo couldn't be opened.",
 };
 const DEFAULT_FAILED = "Could not read this photo.";
@@ -77,13 +78,13 @@ export default function PhotoFlow() {
     try {
       result = await estimateMeal(chosen);
     } catch {
-      result = { kind: "error" as const };
+      result = { kind: "error" as const, code: "network" };
     }
     if (result.kind === "meal") {
       setRows(result.foods.map((f) => ({ name: f.name, calories: String(f.calories), protein: String(f.protein), fats: String(f.fats), carbs: String(f.carbs) })));
       setStage({ name: "review", isSample: result.isSample });
     } else if (result.kind === "not-food") setStage({ name: "not-food" });
-    else setStage({ name: "failed", message: FAILED_MESSAGES[result.code ?? ""] ?? DEFAULT_FAILED });
+    else setStage({ name: "failed", message: FAILED_MESSAGES[result.code ?? ""] ?? DEFAULT_FAILED, detail: [result.code, result.detail].filter(Boolean).join(": ") });
   }
 
   const timeValue = eatenAt ?? defaultTime;
@@ -168,6 +169,7 @@ export default function PhotoFlow() {
       {stage.name === "failed" && (
         <section className="space-y-3">
           <p role="alert" className="text-base font-medium">{stage.message}</p>
+          {stage.detail && <p className="break-words text-xs text-muted">Details: {stage.detail}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" className={secondary} onClick={reset}>Try again</button>
             <Link href="/add-meal" className={primary}>Enter by hand</Link>

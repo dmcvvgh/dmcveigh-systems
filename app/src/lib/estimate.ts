@@ -15,7 +15,7 @@ export interface Food {
 export type EstimateResult =
   | { kind: "meal"; foods: Food[]; isSample: boolean } // the system found food
   | { kind: "not-food" } // S1-AC3
-  | { kind: "error"; code?: string }; // S1-AC7: could not read the photo
+  | { kind: "error"; code?: string; detail?: string }; // S1-AC7: could not read the photo
 
 const SAMPLE_MEAL: Food[] = [
   { name: "Grilled chicken breast", calories: 280, protein: 52, fats: 6, carbs: 0 },
@@ -45,7 +45,12 @@ export async function estimateMeal(file: File): Promise<EstimateResult> {
   }
   const form = new FormData();
   form.append("photo", blob, "meal.jpg");
-  const res = await fetch("/api/estimate-photo", { method: "POST", body: form });
+  let res: Response;
+  try {
+    res = await fetch("/api/estimate-photo", { method: "POST", body: form });
+  } catch {
+    return { kind: "error", code: "network" };
+  }
   const data = await res.json().catch(() => null);
   if (data?.kind === "meal" && Array.isArray(data.items)) {
     const foods: Food[] = data.items.map((i: { name: string; quantity?: string; calories: number; protein: number; fats: number; carbs: number }) => ({
@@ -55,7 +60,7 @@ export async function estimateMeal(file: File): Promise<EstimateResult> {
     return { kind: "meal", foods, isSample: false };
   }
   if (data?.kind === "not-food") return { kind: "not-food" };
-  return { kind: "error", code: data?.code };
+  return { kind: "error", code: data?.code ?? (res.ok ? undefined : `http-${res.status}`), detail: data?.detail };
 }
 
 export interface FoodTotals {

@@ -24,6 +24,7 @@ export async function POST(request: Request) {
   const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
   const { result, detail } = await estimateMealFromPhoto({ mimeType: file.type, base64 });
   if (detail) console.error(`[estimate-photo] Gemini call failed: ${detail}`);
-  if (result.kind === "error") return Response.json(result, { status: STATUS[result.code] });
+  // detail is already scrubbed of API keys; it is sent so the screen can show what went wrong while we tune this feature.
+  if (result.kind === "error") return Response.json({ ...result, detail }, { status: STATUS[result.code] });
   return Response.json(result);
 }
