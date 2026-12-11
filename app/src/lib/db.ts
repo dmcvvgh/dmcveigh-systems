@@ -88,3 +88,29 @@ export async function addProgressDb(entry: Omit<ProgressEntry, "id">): Promise<v
   const { error } = await supabase().from("progress_entry").insert({ user_id: await userId(), ...entryToRow(entry) });
   if (error) throw error;
 }
+
+/**
+ * Fills a brand-new account with made-up practice data (see demoData.ts). Refuses if the account
+ * already has a profile or any logs, so it can never mix with or overwrite real entries.
+ */
+export async function loadDemoDataDb(data: import("./demoData").DemoData): Promise<void> {
+  const db = supabase();
+  const uid = await userId();
+  const existing = await Promise.all([
+    db.from("profile").select("id", { count: "exact", head: true }),
+    db.from("meal").select("id", { count: "exact", head: true }),
+    db.from("workout").select("id", { count: "exact", head: true }),
+    db.from("progress_entry").select("id", { count: "exact", head: true }),
+  ]);
+  for (const r of existing) if (r.error) throw r.error;
+  if (existing.some((r) => (r.count ?? 0) > 0)) {
+    throw new Error("Demo data can only be loaded into an empty account. Delete the account to start over.");
+  }
+  await saveProfileDb(data.profile);
+  const m = await db.from("meal").insert(data.meals.map((x) => ({ user_id: uid, ...mealToRow(x) })));
+  if (m.error) throw m.error;
+  const w = await db.from("workout").insert(data.workouts.map((x) => ({ user_id: uid, ...workoutToRow(x) })));
+  if (w.error) throw w.error;
+  const p = await db.from("progress_entry").insert(data.progress.map((x) => ({ user_id: uid, ...entryToRow(x) })));
+  if (p.error) throw p.error;
+}
