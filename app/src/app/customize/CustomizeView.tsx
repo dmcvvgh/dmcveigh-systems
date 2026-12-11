@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ACCENT_INFO, AVATAR_COLORS, BACKGROUNDS, customFrom, DEFAULT_PREFS, MODES, RING_METRICS, RING_SIZES, RING_STROKE, type Prefs } from "@/lib/prefs";
 import Avatar from "@/components/Avatar";
+import Sprite from "@/components/Sprite";
+import { ACCESSORIES, DEFAULT_SPRITE, FACES, HAIR_COLORS, HAIRS, OUTFIT_COLORS, OUTFITS, PRESETS, randomSprite, SKINS, type Sprite as SpriteData } from "@/lib/sprite";
 import Ring from "@/components/Ring";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -27,8 +29,38 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
   );
 }
 
+function Swatches({ label, value, colors, onPick }: { label: string; value: string; colors: readonly string[]; onPick: (c: string) => void }) {
+  return (
+    <fieldset>
+      <legend className="label">{label}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {colors.map((c) => (
+          <button key={c} type="button" aria-label={`${label} ${c}`} aria-pressed={value === c} onClick={() => onPick(c)}
+            className={`h-10 w-10 rounded-full border-4 ${value === c ? "border-ink" : "border-card2"}`} style={{ background: c }} />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Choices<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: readonly T[]; onPick: (v: T) => void }) {
+  return (
+    <fieldset>
+      <legend className="label">{label}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button key={o} type="button" aria-pressed={value === o} onClick={() => onPick(o)}
+            className={`min-h-11 rounded-full px-4 text-sm font-bold capitalize ${value === o ? "bg-accent text-accent-ink" : "bg-card2 text-muted"}`}>{o}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function CustomizeView() {
   const { prefs, update } = useTheme();
+  const sprite = prefs.sprite;
+  const change = (part: Partial<SpriteData>) => update({ sprite: { ...(sprite ?? DEFAULT_SPRITE), ...part } });
   const pickerValue = prefs.custom?.accent ?? "#8b5cf6";
   const set = <K extends keyof Prefs>(k: K) => (v: Prefs[K]) => update({ [k]: v } as Partial<Prefs>);
 
@@ -55,6 +87,34 @@ export default function CustomizeView() {
             ))}
           </div>
         </fieldset>
+
+        <fieldset>
+          <legend className="label">Character</legend>
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            <button type="button" aria-label="Use a letter" aria-pressed={!sprite} onClick={() => update({ sprite: null })}
+              className={`grid aspect-square place-items-center rounded-2xl border-4 text-xl font-extrabold ${!sprite ? "border-ink" : "border-card2"} bg-card2`}>Aa</button>
+            {PRESETS.map((p) => (
+              <button key={p.id} type="button" aria-label={`${p.label} character`} onClick={() => update({ sprite: p.sprite })}
+                className={`grid aspect-square place-items-center overflow-hidden rounded-2xl border-4 bg-card2 ${sprite && JSON.stringify(sprite) === JSON.stringify(p.sprite) ? "border-ink" : "border-card2"}`}>
+                <Sprite s={p.sprite} size={52} />
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn-secondary mt-3 w-full" onClick={() => update({ sprite: randomSprite() })}>Surprise me</button>
+        </fieldset>
+
+        {sprite && (
+          <div className="space-y-4 rounded-2xl bg-card2 p-4" aria-label="Build your character">
+            <h3 className="font-extrabold">Build your character</h3>
+            <Swatches label="Skin" value={sprite.skin} colors={SKINS} onPick={(c) => change({ skin: c })} />
+            <Choices label="Hair" value={sprite.hair} options={HAIRS} onPick={(v) => change({ hair: v })} />
+            {sprite.hair !== "bald" && <Swatches label="Hair colour" value={sprite.hairColor} colors={HAIR_COLORS} onPick={(c) => change({ hairColor: c })} />}
+            <Choices label="Outfit" value={sprite.outfit} options={OUTFITS} onPick={(v) => change({ outfit: v })} />
+            <Swatches label="Outfit colour" value={sprite.outfitColor} colors={OUTFIT_COLORS} onPick={(c) => change({ outfitColor: c })} />
+            <Choices label="Accessory" value={sprite.accessory} options={ACCESSORIES} onPick={(v) => change({ accessory: v })} />
+            <Choices label="Face" value={sprite.face} options={FACES} onPick={(v) => change({ face: v })} />
+          </div>
+        )}
       </section>
 
       <section className="card space-y-5 rise" style={{ "--i": 3 } as React.CSSProperties} aria-label="Colours">
