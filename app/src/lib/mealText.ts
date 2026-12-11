@@ -9,6 +9,7 @@ import { MEAL_PHOTO_PROMPT, PHOTO_USER_MESSAGE } from "../../prompts/meal-photo"
 export const MAX_MEAL_TEXT = 500;
 export const DEFAULT_MODEL = "gemini-3.8-flash";
 const TIMEOUT_MS = 15000;
+const PHOTO_TIMEOUT_MS = 40000; // reading a picture takes the model longer than reading text
 
 // The shape Gemini must reply with. Zod checks every reply against it before the app uses it.
 const grams = z.number().min(0).max(5000);
@@ -60,7 +61,7 @@ export type Generate = (args: { apiKey: string; model: string; system: string; u
   Promise<{ text: string | undefined; usage?: Usage }>;
 
 const geminiGenerate: Generate = async ({ apiKey, model, system, user, schema, image }) => {
-  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: TIMEOUT_MS } });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: image ? PHOTO_TIMEOUT_MS : TIMEOUT_MS } });
   const res = await ai.models.generateContent({
     model,
     contents: image

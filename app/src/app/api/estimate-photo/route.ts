@@ -2,6 +2,9 @@
 // only this server code holds GEMINI_API_KEY. The photo is passed to Gemini once and never saved.
 import { estimateMealFromPhoto, type TextEstimateError } from "@/lib/mealText";
 
+// Vercel stops a server function after a default time; reading a photo can take a while, so allow up to 60 s.
+export const maxDuration = 60;
+
 const STATUS: Record<TextEstimateError, number> = {
   "bad-input": 400, // missing, wrong type, or too big
   "no-key": 503,
