@@ -104,7 +104,7 @@ export async function loadDemoDataDb(data: import("./demoData").DemoData): Promi
   ]);
   for (const r of existing) if (r.error) throw r.error;
   if (existing.some((r) => (r.count ?? 0) > 0)) {
-    throw new Error("Demo data can only be loaded into an empty account. Delete the account to start over.");
+    throw new Error("Demo data can only be loaded into an empty account. Use "Clear all data" first, then try again.");
   }
   await saveProfileDb(data.profile);
   const m = await db.from("meal").insert(data.meals.map((x) => ({ user_id: uid, ...mealToRow(x) })));
@@ -113,4 +113,15 @@ export async function loadDemoDataDb(data: import("./demoData").DemoData): Promi
   if (w.error) throw w.error;
   const p = await db.from("progress_entry").insert(data.progress.map((x) => ({ user_id: uid, ...entryToRow(x) })));
   if (p.error) throw p.error;
+}
+
+/** Deletes everything this user has logged: meals, workouts, progress, goals, training days, profile. Keeps the account. */
+export async function clearAllDataDb(): Promise<void> {
+  const db = supabase();
+  await userId(); // makes sure someone is signed in; row level security limits every delete to their own rows
+  for (const table of ["meal", "workout", "progress_entry", "progress_photo", "goal", "training_day", "profile"]) {
+    // A filter is required by the API; created_at is never null, so this matches all of the user's rows.
+    const { error } = await db.from(table).delete().not("created_at", "is", null);
+    if (error) throw error;
+  }
 }

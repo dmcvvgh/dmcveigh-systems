@@ -16,3 +16,14 @@ export function clearAppStorage(storage: Pick<Storage, "length" | "key" | "remov
   keys.forEach((k) => storage.removeItem(k));
   return keys.length;
 }
+
+/** Removes this app's saved data but keeps the look settings (colours, mode, name, avatar). */
+export function clearLoggedStorage(storage: Pick<Storage, "length" | "key" | "removeItem">): number {
+  const keys: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const k = storage.key(i);
+    if (k && isAppKey(k) && k !== "fct-theme") keys.push(k);
+  }
+  keys.forEach((k) => storage.removeItem(k));
+  return keys.length;
+}

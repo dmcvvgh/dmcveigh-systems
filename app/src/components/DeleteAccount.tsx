@@ -2,6 +2,7 @@
 // "Delete my account" with a typed confirmation. Removes the account, all rows in the database, and
 // everything this browser kept, then returns to the sign-in screen.
 import { useState } from "react";
+import { messageOf } from "@/lib/errors";
 import { canDelete, DELETE_WORD, deleteAccount } from "@/lib/deleteAccount";
 
 export default function DeleteAccount() {
@@ -18,7 +19,7 @@ export default function DeleteAccount() {
       window.location.href = "/";
     } catch (e) {
       setBusy(false);
-      setError(e instanceof Error ? e.message : "Could not delete the account. Nothing was removed.");
+      setError(messageOf(e, "Could not delete the account. Nothing was removed."));
     }
   }
 
