@@ -27,3 +27,15 @@ export function combineRows(rows: Row[], eatenAt: string): CombineResult {
   const name = rows.map((r) => r.name.trim()).filter(Boolean).join(", ") || "Meal";
   return { ok: true, meal: { name, calories, protein, fats, carbs, eatenAt: iso } };
 }
+
+/** Portion choices for the photo flow. The photo estimate is always for 1 portion. */
+export const PORTION_OPTIONS = [0.5, 1, 1.5, 2, 3, 4, 6, 8];
+
+/** Multiplies the numbers in every row by a factor (for example 1 portion to 2). Blank or invalid numbers are left alone. */
+export function scaleRows(rows: Row[], factor: number): Row[] {
+  const scale = (v: string) => {
+    if (v.trim() === "" || !Number.isFinite(Number(v))) return v;
+    return String(Math.round(Number(v) * factor));
+  };
+  return rows.map((r) => ({ ...r, calories: scale(r.calories), protein: scale(r.protein), fats: scale(r.fats), carbs: scale(r.carbs) }));
+}
