@@ -35,3 +35,24 @@ describe("sprite in prefs", () => {
   });
   it("ignores a damaged sprite", () => expect(parsePrefs(JSON.stringify({ sprite: 5 })).sprite).toBeNull());
 });
+
+import { PIXEL_ARTS, parsePixel, pixelById } from "./pixelArt";
+
+describe("pixel art avatars", () => {
+  it("every grid is 16 x 16 and only uses colours from its palette", () => {
+    for (const a of PIXEL_ARTS) {
+      expect(a.grid).toHaveLength(16);
+      for (const row of a.grid) {
+        expect(row).toHaveLength(16);
+        for (const ch of row) if (ch !== ".") expect(a.palette[ch], `${a.id} uses ${ch}`).toBeDefined();
+      }
+    }
+  });
+  it("has unique ids", () => expect(new Set(PIXEL_ARTS.map((a) => a.id)).size).toBe(PIXEL_ARTS.length));
+  it("ignores an unknown id", () => {
+    expect(parsePixel("nope")).toBeNull();
+    expect(pixelById("lifter")?.label).toBe("Lifter");
+    expect(parsePrefs(JSON.stringify({ pixel: "yogi" })).pixel).toBe("yogi");
+    expect(parsePrefs(JSON.stringify({ pixel: "x" })).pixel).toBeNull();
+  });
+});

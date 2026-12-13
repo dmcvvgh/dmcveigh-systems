@@ -1,4 +1,5 @@
 // Look and profile settings saved in this browser. Pure helpers, so they are easy to test.
+import { parsePixel } from "./pixelArt";
 import { parseSprite, type Sprite } from "./sprite";
 
 export const MODES = ["system", "light", "dark"] as const;
@@ -27,11 +28,12 @@ export interface Prefs {
   name: string;
   avatar: string; // "accent" or a #rrggbb colour (the circle behind the letter or character)
   sprite: Sprite | null; // a character instead of a letter, or null for the letter
+  pixel: string | null; // id of a pixel-art avatar (lib/pixelArt.ts); wins over the character
 }
 
 export const DEFAULT_PREFS: Prefs = {
   mode: "system", accent: "volt", custom: null, background: "glow", motion: true,
-  ringMetric: "eaten", ringSize: "medium", name: "", avatar: "accent", sprite: null,
+  ringMetric: "eaten", ringSize: "medium", name: "", avatar: "accent", sprite: null, pixel: null,
 };
 
 export const RING_STROKE: Record<RingSize, number> = { thin: 9, medium: 18, thick: 28 };
@@ -92,6 +94,7 @@ export function parsePrefs(raw: string | null): Prefs {
     name: typeof s.name === "string" ? s.name.slice(0, 24) : "",
     avatar: s.avatar === "accent" || (typeof s.avatar === "string" && HEX.test(s.avatar)) ? (s.avatar as string) : "accent",
     sprite: parseSprite(s.sprite),
+    pixel: parsePixel(s.pixel),
   };
 }
 

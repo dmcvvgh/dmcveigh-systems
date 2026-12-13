@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ACCENT_INFO, AVATAR_COLORS, BACKGROUNDS, customFrom, DEFAULT_PREFS, MODES, RING_METRICS, RING_SIZES, RING_STROKE, type Prefs } from "@/lib/prefs";
 import Avatar from "@/components/Avatar";
+import PixelAvatar from "@/components/PixelAvatar";
+import { PIXEL_ARTS } from "@/lib/pixelArt";
 import Sprite from "@/components/Sprite";
 import { ACCESSORIES, DEFAULT_SPRITE, FACES, HAIR_COLORS, HAIRS, OUTFIT_COLORS, OUTFITS, PRESETS, randomSprite, SKINS, type Sprite as SpriteData } from "@/lib/sprite";
 import Ring from "@/components/Ring";
@@ -60,7 +62,7 @@ function Choices<T extends string>({ label, value, options, onPick }: { label: s
 export default function CustomizeView() {
   const { prefs, update } = useTheme();
   const sprite = prefs.sprite;
-  const change = (part: Partial<SpriteData>) => update({ sprite: { ...(sprite ?? DEFAULT_SPRITE), ...part } });
+  const change = (part: Partial<SpriteData>) => update({ sprite: { ...(sprite ?? DEFAULT_SPRITE), ...part }, pixel: null });
   const pickerValue = prefs.custom?.accent ?? "#8b5cf6";
   const set = <K extends keyof Prefs>(k: K) => (v: Prefs[K]) => update({ [k]: v } as Partial<Prefs>);
 
@@ -91,19 +93,31 @@ export default function CustomizeView() {
         <fieldset>
           <legend className="label">Character</legend>
           <div className="mt-2 grid grid-cols-4 gap-2">
-            <button type="button" aria-label="Use a letter" aria-pressed={!sprite} onClick={() => update({ sprite: null })}
-              className={`grid aspect-square place-items-center rounded-2xl border-4 text-xl font-extrabold ${!sprite ? "border-ink" : "border-card2"} bg-card2`}>Aa</button>
+            <button type="button" aria-label="Use a letter" aria-pressed={!sprite && !prefs.pixel} onClick={() => update({ sprite: null, pixel: null })}
+              className={`grid aspect-square place-items-center rounded-2xl border-4 text-xl font-extrabold ${!sprite && !prefs.pixel ? "border-ink" : "border-card2"} bg-card2`}>Aa</button>
             {PRESETS.map((p) => (
-              <button key={p.id} type="button" aria-label={`${p.label} character`} onClick={() => update({ sprite: p.sprite })}
-                className={`grid aspect-square place-items-center overflow-hidden rounded-2xl border-4 bg-card2 ${sprite && JSON.stringify(sprite) === JSON.stringify(p.sprite) ? "border-ink" : "border-card2"}`}>
+              <button key={p.id} type="button" aria-label={`${p.label} character`} onClick={() => update({ sprite: p.sprite, pixel: null })}
+                className={`grid aspect-square place-items-center overflow-hidden rounded-2xl border-4 bg-card2 ${!prefs.pixel && sprite && JSON.stringify(sprite) === JSON.stringify(p.sprite) ? "border-ink" : "border-card2"}`}>
                 <Sprite s={p.sprite} size={52} />
               </button>
             ))}
           </div>
-          <button type="button" className="btn-secondary mt-3 w-full" onClick={() => update({ sprite: randomSprite() })}>Surprise me</button>
+          <button type="button" className="btn-secondary mt-3 w-full" onClick={() => update({ sprite: randomSprite(), pixel: null })}>Surprise me</button>
         </fieldset>
 
-        {sprite && (
+        <fieldset>
+          <legend className="label">Pixel art</legend>
+          <div className="mt-2 grid grid-cols-5 gap-2">
+            {PIXEL_ARTS.map((a) => (
+              <button key={a.id} type="button" aria-label={`${a.label} pixel avatar`} aria-pressed={prefs.pixel === a.id} onClick={() => update({ pixel: a.id })}
+                className={`grid aspect-square place-items-center overflow-hidden rounded-xl border-4 bg-card2 ${prefs.pixel === a.id ? "border-ink" : "border-card2"}`}>
+                <PixelAvatar art={a} size={44} />
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        {sprite && !prefs.pixel && (
           <div className="space-y-4 rounded-2xl bg-card2 p-4" aria-label="Build your character">
             <h3 className="font-extrabold">Build your character</h3>
             <Swatches label="Skin" value={sprite.skin} colors={SKINS} onPick={(c) => change({ skin: c })} />
