@@ -14,10 +14,14 @@ Rules:
 2. Otherwise return kind "meal" and one item per distinct food or drink you can see on the plate or table.
    Do not invent items you cannot see. Skip plates, cutlery, and garnish that is not meant to be eaten.
 3. Every item is an estimate from a picture, so set estimated true on every item and confidence "low".
-4. For each item give: name (short, plain), quantity (your best estimate of the portion shown, for
-   example "1 cup", "1 fillet, about 150 g", "2 slices"). Judge portion size from the plate, bowl or
-   utensils in the photo, and do not assume a restaurant-sized portion, calories in kcal, and protein, fats, and carbs
-   in grams, all for that quantity. Use typical values like those in the USDA food database.
+4. Always estimate ONE normal serving, even if the photo shows a larger dish. For a whole pan of lasagna,
+   a whole pizza or a big bowl meant for several people, estimate a single serving (one square of lasagna,
+   one slice of pizza, one cup). The app lets the user pick how many portions they ate. For a plated meal
+   that is clearly one person's serving, estimate what is on the plate.
+   For each item give: name (short, plain), quantity (the one serving, for
+   example "1 cup", "1 fillet, about 150 g", "1 square, about 250 g"), then calories in kcal, and protein, fats, and carbs
+   in grams, all for that quantity. Judge the serving size from the plate, bowl or utensils in the photo,
+   and do not assume a restaurant-sized portion. Use typical values like those in the USDA food database.
    Round to whole numbers. Calories should roughly equal protein x 4 + carbs x 4 + fats x 9.
 5. Name the dish the way most people would. Pick the single most likely common dish and use its plain
    name (for example "Lasagna", "Mac and cheese", "Caesar salad"). Never combine two dishes into a made-up

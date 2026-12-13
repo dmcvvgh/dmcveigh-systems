@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { estimateMeal } from "@/lib/estimate";
 import { downscaleToDataUrl } from "@/lib/image";
 import { dayKey, nowForInput } from "@/lib/meals";
-import { combineRows, type Row } from "@/lib/mealRows";
+import { combineRows, PORTION_OPTIONS, scaleRows, type Row } from "@/lib/mealRows";
 import MealReview from "@/components/MealReview";
 import { checkPhotoFile } from "@/lib/photo";
 import { addMeal } from "@/lib/useMeals";
@@ -40,6 +40,8 @@ export default function PhotoFlow() {
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
+  const [portions, setPortions] = useState(1);
+  const requestRef = useRef(0); // lets "Retake" ignore an answer that arrives after the photo was cleared
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [eatenAt, setEatenAt] = useState<string | null>(null);
@@ -49,6 +51,9 @@ export default function PhotoFlow() {
   useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
   function reset() {
+    requestRef.current += 1;
+    setPortions(1);
+    setRows([]);
     setStage({ name: "choose" });
     setFile(null);
     setFileError(null);
@@ -74,17 +79,25 @@ export default function PhotoFlow() {
     setPreview(urlRef.current);
     setFile(chosen);
     setStage({ name: "reading" });
+    const myRequest = ++requestRef.current;
     let result;
     try {
       result = await estimateMeal(chosen);
     } catch {
       result = { kind: "error" as const, code: "network" };
     }
+    if (myRequest !== requestRef.current) return; // the photo was cleared while we were reading it
     if (result.kind === "meal") {
+      setPortions(1);
       setRows(result.foods.map((f) => ({ name: f.name, calories: String(f.calories), protein: String(f.protein), fats: String(f.fats), carbs: String(f.carbs) })));
       setStage({ name: "review", isSample: result.isSample });
     } else if (result.kind === "not-food") setStage({ name: "not-food" });
     else setStage({ name: "failed", message: FAILED_MESSAGES[result.code ?? ""] ?? DEFAULT_FAILED, detail: [result.code, result.detail].filter(Boolean).join(": ") });
+  }
+
+  function changePortions(next: number) {
+    setRows((r) => scaleRows(r, next / portions)); // keeps any edits the user already made
+    setPortions(next);
   }
 
   const timeValue = eatenAt ?? defaultTime;
@@ -131,8 +144,13 @@ export default function PhotoFlow() {
       )}
 
       {preview && stage.name !== "choose" && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={preview} alt="Your meal" className="h-44 w-full rounded-3xl object-cover" />
+        <div className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={preview} alt="Your meal" className="h-44 w-full rounded-3xl object-cover" />
+          <button type="button" onClick={reset} className="absolute right-2 top-2 rounded-full bg-black/60 px-3 py-1 text-sm font-semibold text-white">
+            Clear photo
+          </button>
+        </div>
       )}
 
       {stage.name === "reading" && <p role="status" className="text-sm text-muted">Reading your photo...</p>}
@@ -143,6 +161,12 @@ export default function PhotoFlow() {
           <p className="rounded-2xl bg-warn-soft p-3 text-sm font-medium text-warn">
             {stage.isSample ? "Sample estimate, not real recognition. Please check and fix it." : "Estimated from your photo. Portions are a guess, so please check and fix anything that looks off."}
           </p>
+          <label className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 text-sm font-medium">
+            <span>Portions<br /><small className="font-normal text-muted">Numbers below are for this many portions</small></span>
+            <select className="field !w-24" value={portions} onChange={(e) => changePortions(Number(e.target.value))} aria-label="Number of portions">
+              {PORTION_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
           <MealReview
             rows={rows}
             onRowsChange={setRows}
