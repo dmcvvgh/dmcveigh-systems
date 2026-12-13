@@ -104,7 +104,7 @@ export async function loadDemoDataDb(data: import("./demoData").DemoData): Promi
   ]);
   for (const r of existing) if (r.error) throw r.error;
   if (existing.some((r) => (r.count ?? 0) > 0)) {
-    throw new Error("Demo data can only be loaded into an empty account. Use "Clear all data" first, then try again.");
+    throw new Error("Demo data can only be loaded into an empty account. Use 'Clear all data' first, then try again.");
   }
   await saveProfileDb(data.profile);
   const m = await db.from("meal").insert(data.meals.map((x) => ({ user_id: uid, ...mealToRow(x) })));
