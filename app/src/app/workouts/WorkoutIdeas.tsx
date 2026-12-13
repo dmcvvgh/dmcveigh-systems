@@ -12,9 +12,7 @@ export default function WorkoutIdeas() {
   const partLabel = PARTS.find((p) => p.id === part)?.label.toLowerCase();
 
   return (
-    <main className="page space-y-4">
-      <h1 className="h1 rise">Workout ideas</h1>
-
+    <div className="space-y-4">
       <section className="space-y-2 rise" style={{ "--i": 1 } as React.CSSProperties} aria-label="Where do you train">
         <h2 className="label">1. Where are you training?</h2>
         <div className="grid grid-cols-2 gap-3">
@@ -62,6 +60,6 @@ export default function WorkoutIdeas() {
       )}
 
       {!style && <p className="card text-sm text-muted">Pick where you train to see ideas for each body part.</p>}
-    </main>
+    </div>
   );
 }

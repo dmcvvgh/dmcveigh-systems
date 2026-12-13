@@ -1,7 +1,7 @@
-import WorkoutIdeas from "./WorkoutIdeas";
+import WorkoutsView from "./WorkoutsView";
 
-export const metadata = { title: "Workout ideas" };
+export const metadata = { title: "Workouts" };
 
 export default function WorkoutsPage() {
-  return <WorkoutIdeas />;
+  return <WorkoutsView />;
 }

@@ -90,6 +90,16 @@ export async function addWorkoutDb(workout: Omit<Workout, "id">): Promise<void> 
   if (error) throw error;
 }
 
+export async function updateWorkoutDb(id: string, workout: Omit<Workout, "id">): Promise<void> {
+  const { error } = await supabase().from("workout").update(workoutToRow(workout)).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteWorkoutDb(id: string): Promise<void> {
+  const { error } = await supabase().from("workout").delete().eq("id", id);
+  if (error) throw error;
+}
+
 export async function loadProgress(): Promise<ProgressEntry[]> {
   const { data, error } = await supabase().from("progress_entry").select("*").order("recorded_on", { ascending: false });
   if (error) throw error;
