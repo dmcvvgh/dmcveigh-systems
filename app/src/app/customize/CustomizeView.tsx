@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { ACCENT_INFO, AVATAR_COLORS, BACKGROUNDS, customFrom, DEFAULT_PREFS, MODES, RING_METRICS, RING_SIZES, RING_STROKE, type Prefs } from "@/lib/prefs";
 import Avatar from "@/components/Avatar";
+import ClearData from "@/components/ClearData";
+import DeleteAccount from "@/components/DeleteAccount";
+import DemoData from "@/components/DemoData";
 import Ring from "@/components/Ring";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -103,6 +106,10 @@ export default function CustomizeView() {
         <button type="button" className="btn-secondary" onClick={() => update(DEFAULT_PREFS)}>Reset all</button>
         <Link href="/" className="btn-primary">Back to Today</Link>
       </div>
+
+      <ClearData />
+      <DeleteAccount />
+      <DemoData />
     </main>
   );
 }
