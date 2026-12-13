@@ -7,6 +7,9 @@ import PixelAvatar from "@/components/PixelAvatar";
 import { PIXEL_ARTS } from "@/lib/pixelArt";
 import Sprite from "@/components/Sprite";
 import { ACCESSORIES, DEFAULT_SPRITE, FACES, HAIR_COLORS, HAIRS, OUTFIT_COLORS, OUTFITS, PRESETS, randomSprite, SKINS, type Sprite as SpriteData } from "@/lib/sprite";
+import ClearData from "@/components/ClearData";
+import DeleteAccount from "@/components/DeleteAccount";
+import DemoData from "@/components/DemoData";
 import Ring from "@/components/Ring";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -177,6 +180,10 @@ export default function CustomizeView() {
         <button type="button" className="btn-secondary" onClick={() => update(DEFAULT_PREFS)}>Reset all</button>
         <Link href="/" className="btn-primary">Back to Today</Link>
       </div>
+
+      <ClearData />
+      <DeleteAccount />
+      <DemoData />
     </main>
   );
 }

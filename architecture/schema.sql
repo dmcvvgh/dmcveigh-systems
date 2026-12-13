@@ -98,3 +98,25 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on
   profile, goal, training_day, meal, workout, progress_photo, progress_entry
   to authenticated;
+
+-- Delete my account (NFR-5). A signed-in user cannot delete themselves from the browser, so this
+-- function does it for them. "security definer" means it runs with the database owner's rights,
+-- but it only ever deletes the row of whoever is calling (auth.uid()), never anyone else's.
+-- Every table above has "on delete cascade" to auth.users, so deleting the user deletes all of
+-- their profile, goals, meals, workouts and progress rows too.
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
