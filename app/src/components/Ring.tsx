@@ -13,7 +13,7 @@ export default function Ring({
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--card2)" strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={over ? "var(--danger)" : color} strokeWidth={stroke}
-          strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ transition: "stroke-dashoffset .6s ease" }} />
+          className="ring-arc" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ "--circ": c } as React.CSSProperties} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
     </div>

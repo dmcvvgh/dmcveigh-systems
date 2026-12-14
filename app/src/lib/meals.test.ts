@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CALORIES_ERROR, dayTotals, mealsOn, parseMeals, validateMeal, type Meal } from "./meals";
+import { CALORIES_ERROR, dayTotals, groupByDay, mealToInput, mealsOn, parseMeals, validateMeal, type Meal } from "./meals";
 
 const base = { name: "Chicken rice bowl", calories: "610", protein: "45", fats: "14", carbs: "70", eatenAt: "2026-11-25T12:40" };
 
@@ -73,5 +73,24 @@ describe("Reading saved meals", () => {
   it("S1-AC4: skips damaged meals but keeps good ones", () => {
     const good = meal("ok", "2026-11-25T08:00", 100);
     expect(parseMeals(JSON.stringify([good, { id: 1 }]))).toEqual([good]);
+  });
+});
+
+describe("meal log helpers", () => {
+  const mk = (id: string, eatenAt: string, calories: number): Meal => ({ id, name: id, calories, protein: 1, fats: 2, carbs: 3, eatenAt, source: "hand" });
+
+  it("groups meals by day, newest first, with totals", () => {
+    const days = groupByDay([mk("a", "2026-12-10T08:00:00", 300), mk("b", "2026-12-11T12:00:00", 500), mk("c", "2026-12-11T18:00:00", 700)]);
+    expect(days.map((d) => d.key)).toEqual(["2026-12-11", "2026-12-10"]);
+    expect(days[0].meals.map((m) => m.id)).toEqual(["c", "b"]);
+    expect(days[0].totals.calories).toBe(1200);
+  });
+
+  it("turns a saved meal into form text and back to the same moment", () => {
+    const m = mk("a", "2026-12-10T08:30:00", 300);
+    const input = mealToInput(m);
+    expect(input.calories).toBe("300");
+    const r = validateMeal(input);
+    expect(r.ok && r.meal.eatenAt).toBe(new Date(m.eatenAt).toISOString());
   });
 });

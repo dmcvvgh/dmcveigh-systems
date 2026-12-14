@@ -76,3 +76,17 @@ export function parseWorkouts(raw: string | null): Workout[] {
     return [];
   }
 }
+
+/** Workouts grouped by day, newest day first, with the calories burned that day. */
+export function groupWorkoutsByDay(workouts: Workout[]): { date: string; workouts: Workout[]; burned: number }[] {
+  const days = new Map<string, Workout[]>();
+  for (const w of [...workouts].sort((a, b) => b.date.localeCompare(a.date))) {
+    days.set(w.date, [...(days.get(w.date) ?? []), w]);
+  }
+  return [...days].map(([date, list]) => ({ date, workouts: list, burned: list.reduce((n, w) => n + w.caloriesBurned, 0) }));
+}
+
+/** A saved workout as text for the edit form's boxes. */
+export function workoutToInput(w: Workout): WorkoutInput {
+  return { exercise: w.exercise, weightLb: w.weightLb ? String(w.weightLb) : "", caloriesBurned: String(w.caloriesBurned), date: w.date };
+}

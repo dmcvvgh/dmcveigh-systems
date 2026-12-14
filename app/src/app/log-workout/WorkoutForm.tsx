@@ -14,7 +14,10 @@ export default function WorkoutForm() {
   const router = useRouter();
   // "Today" is read only in the browser (empty while the page is built on the server).
   const defaultDay = useSyncExternalStore(() => () => {}, today, () => "");
-  const [form, setForm] = useState({ exercise: "", weightLb: "", caloriesBurned: "" });
+  // The "Workout ideas" page can open this form with an exercise already filled in (?exercise=...).
+  const fromIdeas = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).get("exercise") ?? "", () => "");
+  const [form, setForm] = useState({ exercise: null as string | null, weightLb: "", caloriesBurned: "" }); // null = still the one from Workout ideas
+  const exercise = form.exercise ?? fromIdeas;
   const [date, setDate] = useState<string | null>(null); // null = still the default (today)
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState(false);
@@ -25,7 +28,7 @@ export default function WorkoutForm() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    const result = validateWorkout({ ...form, date: dateValue });
+    const result = validateWorkout({ ...form, exercise, date: dateValue });
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -38,9 +41,10 @@ export default function WorkoutForm() {
   return (
     <form onSubmit={save} noValidate className="page space-y-4">
       <h1 className="h1">Log a workout</h1>
+      <Link href="/workouts" className="btn-secondary w-full">Need ideas? Browse workouts</Link>
       <label className="label">
         Exercise
-        <input className={field} value={form.exercise} onChange={set("exercise")} placeholder="Bench press" aria-invalid={!!errors.exercise} />
+        <input className={field} value={exercise} onChange={set("exercise")} placeholder="Bench press" aria-invalid={!!errors.exercise} />
         {errors.exercise && <span role="alert" className="mt-1 block text-sm text-danger">{errors.exercise}</span>}
       </label>
       <label className="label">

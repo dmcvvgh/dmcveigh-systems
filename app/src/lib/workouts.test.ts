@@ -49,3 +49,20 @@ describe("Reading saved workouts", () => {
     expect(parseWorkouts(JSON.stringify([good, { id: 1 }]))).toEqual([good]);
   });
 });
+
+describe("Workout history", () => {
+  const w = (id: string, date: string, caloriesBurned: number): Workout => ({ id, date, exercise: "Squat", weightLb: 0, caloriesBurned });
+
+  it("groups by day, newest first, with calories burned per day", async () => {
+    const { groupWorkoutsByDay } = await import("./workouts");
+    const days = groupWorkoutsByDay([w("a", "2026-12-01", 100), w("b", "2026-12-03", 50), w("c", "2026-12-03", 70)]);
+    expect(days.map((d) => d.date)).toEqual(["2026-12-03", "2026-12-01"]);
+    expect(days[0].burned).toBe(120);
+    expect(days[0].workouts).toHaveLength(2);
+  });
+
+  it("turns a workout into edit-form text, leaving weight empty when none", async () => {
+    const { workoutToInput } = await import("./workouts");
+    expect(workoutToInput(w("a", "2026-12-01", 100))).toEqual({ exercise: "Squat", weightLb: "", caloriesBurned: "100", date: "2026-12-01" });
+  });
+});

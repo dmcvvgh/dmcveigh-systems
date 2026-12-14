@@ -30,8 +30,8 @@ export default function WeekChart({
           const op = i === todayIndex ? 1 : 0.55;
           return (
             <g key={i}>
-              {b !== null && <rect x={cx - bar - 1} y={PAD.top + plotH - h(b)} width={bar} height={h(b)} rx={5} fill="var(--burn)" opacity={op} />}
-              {e !== null && <rect x={cx + 1} y={PAD.top + plotH - h(e)} width={bar} height={h(e)} rx={5} fill="var(--accent)" opacity={op} />}
+              {b !== null && <rect className="bar-col" style={{ "--i": i } as React.CSSProperties} x={cx - bar - 1} y={PAD.top + plotH - h(b)} width={bar} height={h(b)} rx={5} fill="var(--burn)" opacity={op} />}
+              {e !== null && <rect className="bar-col" style={{ "--i": i } as React.CSSProperties} x={cx + 1} y={PAD.top + plotH - h(e)} width={bar} height={h(e)} rx={5} fill="var(--accent)" opacity={op} />}
               {b === null && e === null && <rect x={cx - 6} y={PAD.top + plotH - 4} width={12} height={4} rx={2} fill="var(--card2)" />}
               <text x={cx} y={H - 6} fontSize="11" textAnchor="middle" fill={i === todayIndex ? "var(--ink)" : "var(--muted)"} fontWeight={i === todayIndex ? 800 : 500}>
                 {l}
