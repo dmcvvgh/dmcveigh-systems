@@ -217,6 +217,19 @@ describe("estimateMealFromPhoto", () => {
     expect(gen.calls).toHaveLength(0);
   });
 
+  it("falls back to another model when the main one times out (504)", async () => {
+    const tried: string[] = [];
+    const gen: Generate = async ({ model }) => {
+      tried.push(model);
+      if (model === "main") throw new Error('ApiError: {"error":{"code":504,"message":"Deadline expired","status":"DEADLINE_EXCEEDED"}}');
+      return { text: JSON.stringify({ kind: "meal", confidence: "low", items: [{ ...eggs, estimated: true }] }) };
+    };
+    const { result, model } = await estimateMealFromPhoto(photo, { apiKey: "test", model: "main", fallbackModels: ["backup"], pauseMs: 0, generate: gen });
+    expect(result.kind).toBe("meal");
+    expect(model).toBe("backup");
+    expect(tried).toEqual(["main", "backup"]);
+  });
+
   it("reports no-key and api-failed", async () => {
     const saved = process.env.GEMINI_API_KEY;
     delete process.env.GEMINI_API_KEY;
