@@ -14,7 +14,7 @@
 - Pull requests: 7 merge commits in the window (#1 to #7 by merge; #8 to #17 are also numbered PRs in commit titles)
 - AI feature "describe a meal" using Gemini: [specs/ai-feature.md](specs/ai-feature.md) and [specs/ai-eval.csv](specs/ai-eval.csv) with 12 test cases (Lab 8)
 - Spec updates: [specs/v1-spec.md](specs/v1-spec.md), [specs/user-stories.md](specs/user-stories.md), [specs/v1-tasks.md](specs/v1-tasks.md)
-- Deployed app: https://dmcveigh-systems-app-nine.vercel.app/ (linked in README.md)
+- Deployed app: https://macromotion.fit (linked in README.md)
 - Visual theme update: dark and light modes, accent themes, rings, bottom nav (commit 1addb3a)
 
 **When the work happened:** 95 commits across 8 days with commits (Nov 24 to Dec 10). Busiest days: Nov 25 (30 commits, Lab 4 build), Dec 3 (27, Lab 6 database and RLS), Dec 1 (16, Lab 5), Dec 8 (12, Lab 7 testing and CI). Gaps with no commits: Nov 26 to Nov 29, Dec 4 to Dec 7. Only Dec 9 and 10 have work after the Lab 7 CI.
