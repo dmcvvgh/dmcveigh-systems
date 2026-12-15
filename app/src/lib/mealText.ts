@@ -10,7 +10,7 @@ export const MAX_MEAL_TEXT = 500;
 export const DEFAULT_MODEL = "gemini-3.8-flash";
 // If the main model is busy or unavailable, the app tries these next, in order. Override with
 // GEMINI_FALLBACK_MODELS in app/.env.local (comma-separated). A name that does not exist is simply skipped.
-export const DEFAULT_FALLBACK_MODELS = ["gemini-3.8-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+export const DEFAULT_FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
 const ROUNDS = 2; // go through the whole list this many times before giving up
 const PAUSE_MS = 1500; // wait between rounds, so a brief spike can clear
 const TIMEOUT_MS = 15000;
