@@ -58,6 +58,56 @@ describe("estimateMealFromText", () => {
   });
 });
 
+describe("model fallback", () => {
+  const ok = JSON.stringify({ kind: "meal", confidence: "high", items: [eggs] });
+  const busy = new Error('ApiError: {"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}');
+  const opts = { apiKey: "test", model: "main", fallbackModels: ["backup1", "backup2"], pauseMs: 0 };
+
+  it("tries the next model when the main one is busy, until one works", async () => {
+    const tried: string[] = [];
+    const gen: Generate = async ({ model }) => {
+      tried.push(model);
+      if (model !== "backup2") throw busy;
+      return { text: ok };
+    };
+    const { result, model } = await estimateMealFromText("3 eggs", { ...opts, generate: gen });
+    expect(result.kind).toBe("meal");
+    expect(model).toBe("backup2");
+    expect(tried).toEqual(["main", "backup1", "backup2"]);
+  });
+
+  it("skips a model name that does not exist (404)", async () => {
+    const gen: Generate = async ({ model }) => {
+      if (model === "main") throw new Error('{"error":{"code":404,"status":"NOT_FOUND"}}');
+      return { text: ok };
+    };
+    expect((await estimateMealFromText("3 eggs", { ...opts, generate: gen })).model).toBe("backup1");
+  });
+
+  it("goes round the whole list again, then gives up with api-failed", async () => {
+    let calls = 0;
+    const gen: Generate = async () => { calls++; throw busy; };
+    const { result } = await estimateMealFromText("3 eggs", { ...opts, generate: gen });
+    expect(result).toEqual({ kind: "error", code: "api-failed" });
+    expect(calls).toBe(6); // 3 models x 2 rounds
+  });
+
+  it("stops at once for a bad key, because no other model would help", async () => {
+    let calls = 0;
+    const gen: Generate = async () => { calls++; throw new Error('{"error":{"code":403,"message":"API key not valid"}}'); };
+    const { result } = await estimateMealFromText("3 eggs", { ...opts, generate: gen });
+    expect(result).toEqual({ kind: "error", code: "api-failed" });
+    expect(calls).toBe(1);
+  });
+
+  it("uses no fallbacks when one model is named without a list (the eval)", async () => {
+    let calls = 0;
+    const gen: Generate = async () => { calls++; throw busy; };
+    await estimateMealFromText("3 eggs", { apiKey: "test", model: "main", pauseMs: 0, generate: gen });
+    expect(calls).toBe(2); // main only, 2 rounds
+  });
+});
+
 describe("parseMealReply", () => {
   it("rejects text that is not JSON", () => {
     expect(parseMealReply("Sure! Here are your macros...")).toEqual({ kind: "error", code: "bad-reply" });

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   if (typeof text !== "string") return Response.json({ kind: "error", code: "bad-input" }, { status: 400 });
 
   const { result, detail } = await estimateMealFromText(text);
-  if (detail) console.error(`[estimate-meal] Gemini call failed: ${detail}`); // shows in the npm run dev terminal and Vercel logs
+  if (detail) console.warn(`[estimate-meal] ${result.kind === "error" ? "Gemini call failed" : "fell back"}: ${detail}`); // shows in the npm run dev terminal and Vercel logs
   if (result.kind === "error") return Response.json(result, { status: STATUS[result.code] });
   return Response.json(result);
 }
