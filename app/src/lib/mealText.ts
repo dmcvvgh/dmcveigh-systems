@@ -8,6 +8,11 @@ import { MEAL_PHOTO_PROMPT, PHOTO_USER_MESSAGE } from "../../prompts/meal-photo"
 
 export const MAX_MEAL_TEXT = 500;
 export const DEFAULT_MODEL = "gemini-3.8-flash";
+// If the main model is busy or unavailable, the app tries these next, in order. Override with
+// GEMINI_FALLBACK_MODELS in app/.env.local (comma-separated). A name that does not exist is simply skipped.
+export const DEFAULT_FALLBACK_MODELS = ["gemini-3.8-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const ROUNDS = 2; // go through the whole list this many times before giving up
+const PAUSE_MS = 1500; // wait between rounds, so a brief spike can clear
 const TIMEOUT_MS = 15000;
 const PHOTO_TIMEOUT_MS = 40000; // reading a picture takes the model longer than reading text
 
@@ -115,6 +120,19 @@ export function errorDetail(e: unknown): string {
   return text.slice(0, 300);
 }
 
+/**
+ * True when trying a DIFFERENT model (or trying again) could help: the model is busy (503), over its
+ * quota (429), erroring (500/502/504), timed out, unreachable, or does not exist (404).
+ * False for errors that every model would give, like a bad key or a rejected request (400/401/403).
+ */
+export function isTryAnotherModel(e: unknown): boolean {
+  const text = e instanceof Error ? `${e.name} ${e.message}` : String(e);
+  if (/"code":\s*(400|401|403)\b|API key|PERMISSION_DENIED|UNAUTHENTICATED|INVALID_ARGUMENT/i.test(text)) return false;
+  return /"code":\s*(404|429|500|502|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|NOT_FOUND|INTERNAL|DEADLINE|high demand|overloaded|time(d)?[ -]?out|abort|fetch failed|ECONN|ENOTFOUND|network/i.test(text);
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 /** Checks a raw reply. Anything that is not valid JSON in the right shape is a "bad-reply". */
 export function parseMealReply(text: string | undefined): TextEstimateResult {
   let data: unknown;
@@ -135,24 +153,37 @@ export function parseMealReply(text: string | undefined): TextEstimateResult {
 
 export async function estimateMealFromText(
   rawText: string,
-  options: { apiKey?: string; model?: string; generate?: Generate } = {},
-): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string }> {
+  options: { apiKey?: string; model?: string; fallbackModels?: string[]; pauseMs?: number; generate?: Generate } = {},
+): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string; model?: string }> {
   const text = rawText.trim();
   if (text.length === 0 || text.length > MAX_MEAL_TEXT) return { result: { kind: "error", code: "bad-input" } };
   const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
   if (!apiKey) return { result: { kind: "error", code: "no-key" } };
   const model = options.model ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
   const generate = options.generate ?? geminiGenerate;
+  // The eval passes one model on purpose (it tests that model), so it gets no fallbacks.
+  const envFallbacks = process.env.GEMINI_FALLBACK_MODELS?.split(",").map((m) => m.trim()).filter(Boolean);
+  const fallbacks = options.fallbackModels ?? (options.model ? [] : envFallbacks ?? DEFAULT_FALLBACK_MODELS);
+  const models = [model, ...fallbacks.filter((m) => m !== model)];
+  const pause = options.pauseMs ?? PAUSE_MS;
 
-  let reply: Awaited<ReturnType<Generate>>;
-  try {
-    reply = await generate({ apiKey, model, system: MEAL_ESTIMATE_PROMPT, user: mealUserMessage(text), schema: RESPONSE_JSON_SCHEMA });
-  } catch (e) {
-    // network error, timeout, bad key, wrong model name, quota, Gemini down.
-    // detail is for the developer (server log, eval output), never sent to the browser.
-    return { result: { kind: "error", code: "api-failed" }, detail: errorDetail(e) };
+  // Try the main model, then each fallback, until one answers. If all are busy, wait and go round again.
+  const failures: string[] = [];
+  for (let round = 0; round < ROUNDS; round++) {
+    if (round > 0) await sleep(pause);
+    for (const m of models) {
+      try {
+        const reply = await generate({ apiKey, model: m, system: MEAL_ESTIMATE_PROMPT, user: mealUserMessage(text), schema: RESPONSE_JSON_SCHEMA });
+        const detail = failures.length ? `answered by ${m} after: ${failures.join(" | ")}` : undefined;
+        return { result: parseMealReply(reply.text), usage: reply.usage, detail, model: m };
+      } catch (e) {
+        // detail is for the developer (server log, eval output), never sent to the browser.
+        failures.push(`${m}: ${errorDetail(e)}`);
+        if (!isTryAnotherModel(e)) return { result: { kind: "error", code: "api-failed" }, detail: failures.join(" | ") };
+      }
+    }
   }
-  return { result: parseMealReply(reply.text), usage: reply.usage };
+  return { result: { kind: "error", code: "api-failed" }, detail: failures.join(" | ").slice(0, 1200) };
 }
 
 export const MAX_PHOTO_BASE64 = 6_000_000; // about 4.5 MB of image; the browser shrinks photos far below this
