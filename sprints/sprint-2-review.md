@@ -40,3 +40,29 @@
 - AI feature with at least ten evaluated test cases: `specs/ai-eval.csv` has 12 cases. README links to `specs/ai-eval-results.md`, which does not exist in the repo, so that link is broken. `specs/ai-feature.md` still has an HTML comment in the cost estimate section asking for token and cost lines to be pasted from `npm run eval`.
 - Updated spec per feature: spec files present; not checked line by line.
 - Deployed system at a public URL in README.md: present.
+
+## Retro
+
+**1. Did you hit the goal? Yes, partly, or no, and why.**
+
+I believe I hit my goal because I was able to create a fully functioning app with all of the features I wanted to be included. I also went back to my key user often to have him test what was working well and what wasn't.
+
+**2. About how many hours did you spend on this sprint, all in?**
+
+All together I probably spent 15+ hours on putting together the project and doing labs, with an additional 5 hours polishing and adding final features.
+
+**3. If the plan changed, why?**
+
+I didn't deviate from my original plan, which I am happy about because originally I was not sure if it would be fully possible.
+
+**4. Actual difficulty, 1 to 5, and why it differed from your prediction.**
+
+I would say actual difficulty was a 4, the same as my original prediction. This is because some lab assignments integrating between vercel and supabase were tricky and troubleshooting the API when it didn't work as intended was challenging.
+
+**5. What will you change next sprint (or next project)?**
+
+On my next project I would be more efficient with building my database and I would do testing with even more users before pushing to full production.
+
+**6. If this system were going into production for your user, what would you do next, and why?**
+
+If my system was going into full production, I would first start with additional testing. Even when working through the app on my own I found some issues that I was able to correct, but I wonder how many more bugs I could find with more testing volume. Additionally, I would move on to implementing billing with Gemini. Currently, the app is running on a free API version of Gemini, but I experienced issues with meeting the limits. If I was moving to a full release, I would increase my limits so users would be able to use all features. Furthermore, I would work to get an app store and google play version of the current website. Finally, I would most likely look into putting in a small fee of sorts to charge users in order to pay for the Gemini usage limit.
