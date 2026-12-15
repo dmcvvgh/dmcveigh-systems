@@ -2,6 +2,9 @@
 // only this server code holds GEMINI_API_KEY, so the key never reaches the browser.
 import { estimateMealFromText, type TextEstimateError } from "@/lib/mealText";
 
+// Trying fallback models can take longer than one call, so allow the function up to 60 s on Vercel.
+export const maxDuration = 60;
+
 const STATUS: Record<TextEstimateError, number> = {
   "bad-input": 400, // empty or too long
   "no-key": 503, // GEMINI_API_KEY is not set on this server

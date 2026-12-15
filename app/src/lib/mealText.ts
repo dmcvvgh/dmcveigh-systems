@@ -14,7 +14,9 @@ export const DEFAULT_FALLBACK_MODELS = ["gemini-3.8-flash-lite", "gemini-2.5-fla
 const ROUNDS = 2; // go through the whole list this many times before giving up
 const PAUSE_MS = 1500; // wait between rounds, so a brief spike can clear
 const TIMEOUT_MS = 15000;
-const PHOTO_TIMEOUT_MS = 40000; // reading a picture takes the model longer than reading text
+const PHOTO_TIMEOUT_MS = 25000; // reading a picture takes the model longer than reading text; short enough to leave time to try a fallback
+const BUDGET_MS = 55000; // stop starting new attempts after this long: the routes allow a function 60 s on Vercel
+const MIN_ATTEMPT_MS = 8000; // do not start an attempt with less than this left
 
 // The shape Gemini must reply with. Zod checks every reply against it before the app uses it.
 const grams = z.number().min(0).max(5000);
@@ -153,10 +155,25 @@ export function parseMealReply(text: string | undefined): TextEstimateResult {
 
 export async function estimateMealFromText(
   rawText: string,
-  options: { apiKey?: string; model?: string; fallbackModels?: string[]; pauseMs?: number; generate?: Generate } = {},
+  options: CallOptions = {},
 ): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string; model?: string }> {
   const text = rawText.trim();
   if (text.length === 0 || text.length > MAX_MEAL_TEXT) return { result: { kind: "error", code: "bad-input" } };
+  return withFallback(options, (generate, apiKey, model) =>
+    generate({ apiKey, model, system: MEAL_ESTIMATE_PROMPT, user: mealUserMessage(text), schema: RESPONSE_JSON_SCHEMA }));
+}
+
+type CallOptions = { apiKey?: string; model?: string; fallbackModels?: string[]; pauseMs?: number; generate?: Generate };
+
+/**
+ * Runs one model call, and if the model is busy or unavailable tries the next model, until one answers.
+ * Goes round the whole list twice (pausing between rounds), and stops starting new tries when the time
+ * budget is nearly used up. Shared by the text and photo estimates. The caller has checked the key.
+ */
+async function withFallback(
+  options: CallOptions,
+  call: (generate: Generate, apiKey: string, model: string) => ReturnType<Generate>,
+): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string; model?: string }> {
   const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
   if (!apiKey) return { result: { kind: "error", code: "no-key" } };
   const model = options.model ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
@@ -166,24 +183,26 @@ export async function estimateMealFromText(
   const fallbacks = options.fallbackModels ?? (options.model ? [] : envFallbacks ?? DEFAULT_FALLBACK_MODELS);
   const models = [model, ...fallbacks.filter((m) => m !== model)];
   const pause = options.pauseMs ?? PAUSE_MS;
+  const started = Date.now();
 
-  // Try the main model, then each fallback, until one answers. If all are busy, wait and go round again.
   const failures: string[] = [];
+  const fail = () => ({ result: { kind: "error", code: "api-failed" } as const, detail: failures.join(" | ").slice(0, 1200) });
   for (let round = 0; round < ROUNDS; round++) {
     if (round > 0) await sleep(pause);
     for (const m of models) {
+      if (failures.length > 0 && Date.now() - started > BUDGET_MS - MIN_ATTEMPT_MS) return fail();
       try {
-        const reply = await generate({ apiKey, model: m, system: MEAL_ESTIMATE_PROMPT, user: mealUserMessage(text), schema: RESPONSE_JSON_SCHEMA });
+        const reply = await call(generate, apiKey, m);
         const detail = failures.length ? `answered by ${m} after: ${failures.join(" | ")}` : undefined;
         return { result: parseMealReply(reply.text), usage: reply.usage, detail, model: m };
       } catch (e) {
-        // detail is for the developer (server log, eval output), never sent to the browser.
+        // detail is for the developer (server log, eval output).
         failures.push(`${m}: ${errorDetail(e)}`);
-        if (!isTryAnotherModel(e)) return { result: { kind: "error", code: "api-failed" }, detail: failures.join(" | ") };
+        if (!isTryAnotherModel(e)) return fail();
       }
     }
   }
-  return { result: { kind: "error", code: "api-failed" }, detail: failures.join(" | ").slice(0, 1200) };
+  return fail();
 }
 
 export const MAX_PHOTO_BASE64 = 6_000_000; // about 4.5 MB of image; the browser shrinks photos far below this
@@ -192,19 +211,11 @@ const PHOTO_TYPES = ["image/jpeg", "image/png"];
 /** Same as estimateMealFromText, but the model looks at a photo of the plate. The photo is not kept. */
 export async function estimateMealFromPhoto(
   image: PhotoInput,
-  options: { apiKey?: string; model?: string; generate?: Generate } = {},
-): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string }> {
+  options: CallOptions = {},
+): Promise<{ result: TextEstimateResult; usage?: Usage; detail?: string; model?: string }> {
   if (!PHOTO_TYPES.includes(image.mimeType) || image.base64.length === 0 || image.base64.length > MAX_PHOTO_BASE64) {
     return { result: { kind: "error", code: "bad-input" } };
   }
-  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
-  if (!apiKey) return { result: { kind: "error", code: "no-key" } };
-  const model = options.model ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
-  const generate = options.generate ?? geminiGenerate;
-  try {
-    const reply = await generate({ apiKey, model, system: MEAL_PHOTO_PROMPT, user: PHOTO_USER_MESSAGE, schema: RESPONSE_JSON_SCHEMA, image });
-    return { result: parseMealReply(reply.text), usage: reply.usage };
-  } catch (e) {
-    return { result: { kind: "error", code: "api-failed" }, detail: errorDetail(e) };
-  }
+  return withFallback(options, (generate, apiKey, model) =>
+    generate({ apiKey, model, system: MEAL_PHOTO_PROMPT, user: PHOTO_USER_MESSAGE, schema: RESPONSE_JSON_SCHEMA, image }));
 }
